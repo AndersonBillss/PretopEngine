@@ -4,7 +4,6 @@
 
 namespace Pretop::Window
 {
-
     class GlfwInputManager : public InputManager
     {
     public:

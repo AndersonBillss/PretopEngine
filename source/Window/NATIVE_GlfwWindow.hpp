@@ -18,7 +18,6 @@ namespace Pretop::Window
         void Run() override;
         bool IsInitialized() override;
         WGPUSurface GetSurface(WGPUInstance instance) override;
-        // std::unique_ptr<GlfwInputManager> Input;
 
     private:
         Window::TickCallback _onTick;

@@ -59,6 +59,7 @@ set(PRETOP_ENGINE_SOURCES_SHARED
 )
 set(PRETOP_ENGINE_SOURCES_WEB
   source/Asset/WEB_AssetLoader.cpp
+  source/Window/WEB_CanvasInputManager.cpp
   source/Window/WEB_CanvasWindow.cpp
 )
 set(PRETOP_ENGINE_TEST_SOURCES

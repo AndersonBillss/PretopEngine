@@ -1,4 +1,5 @@
 #include "WEB_CanvasWindow.hpp"
+#include "WEB_CanvasInputManager.hpp"
 #include <emscripten/emscripten.h>
 #include <iostream>
 
@@ -20,6 +21,8 @@ namespace Pretop::Window
         this->Height = height;
         this->_title = std::move(title);
         // setDocumentTitle(this->_title.c_str());
+
+        this->Input = std::make_unique<CanvasInputManager>();
     }
 
     CanvasWindow::CanvasWindow(std::string title) : CanvasWindow(DefaultWidth, DefaultHeight, title) {}
@@ -42,6 +45,7 @@ namespace Pretop::Window
             std::chrono::time_point now = std::chrono::steady_clock::now();
             double dtSeconds = std::chrono::duration_cast<std::chrono::duration<double>>(now - self->_lastFrame).count();
             self->_lastFrame = now;
+            self->Input->Pump();
             self->_onTick(dtSeconds);
         };
         emscripten_set_main_loop_arg(callback, this, 0, 1);
