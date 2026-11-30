@@ -34,6 +34,8 @@
 #include "../Rendering/Renderer.hpp"
 #include "../Rendering/Camera.hpp"
 
+#include "../Controllers/CameraController.hpp"
+
 namespace Pretop::Demos
 {
     using namespace Pretop::Asset;
@@ -70,6 +72,7 @@ namespace Pretop::Demos
 
         Pretop::Window::Window *Window;
         Rendering::Camera Camera;
+        std::unique_ptr<Controllers::CameraController> Controller;
 
         bool ModelReady = false;
 
@@ -150,6 +153,8 @@ namespace Pretop::Demos
         state->Renderer = std::make_unique<Rendering::Renderer>(state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
         state->Camera.Rotation.X = -45 * Deg2Rad;
 
+        state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window->Input.get());
+
         application.Run(
             [state, &application](
                 double dt,
@@ -165,30 +170,7 @@ namespace Pretop::Demos
                     return;
                 }
 
-                if (state->Window->Input->IsDown(Pretop::Window::Key::D))
-                {
-                    state->Camera.Position.X -= speed * dt;
-                }
-                if (state->Window->Input->IsDown(Pretop::Window::Key::A))
-                {
-                    state->Camera.Position.X += speed * dt;
-                }
-                if (state->Window->Input->IsDown(Pretop::Window::Key::W))
-                {
-                    state->Camera.Position.Y -= speed * dt;
-                }
-                if (state->Window->Input->IsDown(Pretop::Window::Key::S))
-                {
-                    state->Camera.Position.Y += speed * dt;
-                }
-                if (state->Window->Input->IsDown(Pretop::Window::Key::Space))
-                {
-                    state->Camera.Position.Z -= speed * dt;
-                }
-                if (state->Window->Input->IsDown(Pretop::Window::Key::LeftShift))
-                {
-                    state->Camera.Position.Z += speed * dt;
-                }
+                state->Controller->Process(dt);
 
                 state->Seconds += dt;
 

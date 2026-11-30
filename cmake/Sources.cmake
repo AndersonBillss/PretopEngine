@@ -14,6 +14,7 @@ set(PRETOP_ENGINE_SOURCES
   source/Asset/AssetManagerFactory.cpp
   source/Asset/GeneratedAssetCatalog.cpp
   source/Asset/LoadGlb.cpp
+  source/Controllers/CameraController.cpp
   source/Core/JobSystem.cpp
   source/Demos/LoadModel.cpp
   source/Demos/LoadTexture.cpp
