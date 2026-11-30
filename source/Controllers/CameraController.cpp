@@ -49,6 +49,10 @@ namespace Pretop::Controllers
 
         Math::Vec3 forwardVector = GetForwardVector(this->_cam->Rotation);
         Math::Vec2 forward = Math::Vec2{forwardVector.X, forwardVector.Y};
+        if (forward.X == 0 && forward.Y == 0)
+        {
+            forward.Y = 1;
+        }
         forward.Normalize();
 
         if (this->_window->Input->IsDown(Pretop::Window::Key::D))
@@ -82,5 +86,14 @@ namespace Pretop::Controllers
 
         this->_cam->Rotation.Z += this->_window->Input->MouseDelta().X * 0.001;
         this->_cam->Rotation.X -= this->_window->Input->MouseDelta().Y * 0.001;
+
+        if (this->_cam->Rotation.X > -0.0001)
+        {
+            this->_cam->Rotation.X = -0.0001;
+        }
+        if (this->_cam->Rotation.X < -Math::Pi + 0.0001)
+        {
+            this->_cam->Rotation.X = -Math::Pi + 0.0001;
+        }
     }
 }
