@@ -2,7 +2,7 @@
 |------------|------------------------------------------------------------------------------------|-------------|
 | 11/24/2026 | Finished AssetManager refactor, fixed remaining AssetManager bugs and wrote tests. | 3           |  
 | 11/25/2026 | Pull Dawn into .gitignored repo and build from source using my CLI tool.           | 1.5         |  
-| 11/26/2026 | Added support for Wayland on Linux.                                                | 1           |  
+| 11/26/2026 | Added support for X11 on Linux.                                                    | 1           |  
 | 11/26/2026 | Started on simple renderer class.                                                  | 2           |  
 | 11/26/2026 | Design and integrate simple renderer into demo.                                    | 3           |  
 | 11/27/2026 | Fix invalid state issues in renderer and add iterator to RecordTable.              | 2.5         |  
