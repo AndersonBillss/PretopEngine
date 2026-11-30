@@ -146,13 +146,11 @@ namespace Pretop::Demos
             Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb"));
 
         std::unique_ptr<Pretop::Window::Window> window = WindowFactory::CreateWindow("My Window");
-        window->DisableCursor();
         state->Window = window.get();
         application.SetWindow(std::move(window));
         application.LogQueueCommands();
 
         state->Renderer = std::make_unique<Rendering::Renderer>(state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
-
         state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
         application.Run(
@@ -171,7 +169,6 @@ namespace Pretop::Demos
                 }
 
                 state->Controller->Process(dt);
-
                 state->Seconds += dt;
 
                 Mat4x4 r1 = (Euler{90.0f * (float)Deg2Rad, state->Seconds, 0}).ToMatrix();

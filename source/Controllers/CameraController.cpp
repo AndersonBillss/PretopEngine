@@ -23,6 +23,7 @@ namespace Pretop::Controllers
     {
         this->_cam = cam;
         this->_window = window;
+        window->DisableCursor();
     }
 
     void CameraController::Process(double dt)
