@@ -1,6 +1,7 @@
 #include "WEB_CanvasInputManager.hpp"
 #include <emscripten/dom_pk_codes.h>
 #include <unordered_map>
+#include <iostream>
 
 namespace Pretop::Window
 {
@@ -136,6 +137,7 @@ namespace Pretop::Window
     {
         emscripten_set_keydown_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, this, EM_FALSE, this->_onKeyDown);
         emscripten_set_keyup_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, this, EM_FALSE, this->_onKeyUp);
+        emscripten_set_mousemove_callback("canvas", this, false, CanvasInputManager::_cursorPositionCallback);
     }
 
     CanvasInputManager::~CanvasInputManager()
@@ -161,12 +163,22 @@ namespace Pretop::Window
         return this->_released.find(key) != this->_released.end();
     }
 
+    Math::Vec2 CanvasInputManager::MouseDelta()
+    {
+        return this->_cursorDelta;
+    }
+
     void CanvasInputManager::Pump()
     {
         std::swap(this->_capturedPressed, this->_pressed);
         this->_capturedPressed.clear();
         std::swap(this->_capturedReleased, this->_released);
         this->_capturedReleased.clear();
+        if (this->_framesSinceCameraMovement > 0)
+        {
+            this->_cursorDelta = {0, 0};
+        }
+        this->_framesSinceCameraMovement++;
     }
 
     bool CanvasInputManager::_onKeyDown(int eventType, const EmscriptenKeyboardEvent *event, void *userData)
@@ -202,6 +214,15 @@ namespace Pretop::Window
         self->_held.erase(engineKey);
         self->_capturedReleased.insert(engineKey);
 
+        return false;
+    }
+
+    bool CanvasInputManager::_cursorPositionCallback(int eventType, const EmscriptenMouseEvent *event, void *userData)
+    {
+        CanvasInputManager *self = static_cast<CanvasInputManager *>(userData);
+        self->_cursorDelta.X = event->movementX;
+        self->_cursorDelta.Y = event->movementY;
+        self->_framesSinceCameraMovement = 0;
         return false;
     }
 }
