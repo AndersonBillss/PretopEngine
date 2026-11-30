@@ -1,4 +1,5 @@
 import sysconfig
+from pathlib import Path
 
 from pretop.utils.cmd import cmd
 from pretop.shared.constants import (
@@ -40,7 +41,8 @@ def configure_native_debug():
 
 def build_native_debug(app=None, target=NATIVE_TARGET):
     gen_sources()
-    configure_native_debug()
+    if not (Path(ENGINE_OUT) / "build.ninja").is_file():
+        configure_native_debug()
     cmake, _, _ = native_cmake_tools()
     return cmd([cmake, "--build", ENGINE_OUT, "--target", target])
 
@@ -52,7 +54,8 @@ def run_native_debug(app=None):
 
 def build_python(app=None):
     gen_sources()
-    configure_native_debug()
+    if not (Path(ENGINE_OUT) / "build.ninja").is_file():
+        configure_native_debug()
     cmake, _, _ = native_cmake_tools()
     if (
         cmd(
