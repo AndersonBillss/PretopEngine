@@ -1,4 +1,6 @@
 #include "NATIVE_GlfwInputManager.hpp"
+#include "Window.hpp"
+#include <iostream>
 #include <unordered_map>
 
 namespace Pretop::Window
@@ -136,6 +138,7 @@ namespace Pretop::Window
     GlfwInputManager::GlfwInputManager(GLFWwindow *window)
     {
         this->_window = window;
+        glfwSetCursorPosCallback(this->_window, GlfwInputManager::_cursorPositionCallback);
     }
 
     bool GlfwInputManager::IsDown(Key key)
@@ -151,6 +154,11 @@ namespace Pretop::Window
     bool GlfwInputManager::IsReleased(Key key)
     {
         return _releasedThisFrame.find(key) != _releasedThisFrame.end();
+    }
+
+    Math::Vec2 GlfwInputManager::MouseDelta()
+    {
+        return this->_cursorDelta;
     }
 
     void GlfwInputManager::Pump()
@@ -174,5 +182,16 @@ namespace Pretop::Window
             }
         }
         std::swap(this->_heldDownThisFrame, heldThisFrame);
+        this->_cursorDelta.X = this->_cursorPosition.X - this->_lastFrameCursorPosition.X;
+        this->_cursorDelta.Y = this->_cursorPosition.Y - this->_lastFrameCursorPosition.Y;
+        this->_lastFrameCursorPosition = this->_cursorPosition;
+    }
+
+    void GlfwInputManager::_cursorPositionCallback(GLFWwindow *window, double x, double y)
+    {
+        auto *win = static_cast<Pretop::Window::Window *>(glfwGetWindowUserPointer(window));
+        GlfwInputManager *self = static_cast<Pretop::Window::GlfwInputManager *>(win->Input.get());
+        self->_cursorPosition.X = x;
+        self->_cursorPosition.Y = y;
     }
 }

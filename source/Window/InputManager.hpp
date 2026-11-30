@@ -1,4 +1,5 @@
 #pragma once
+#include "../Math/Linalg/Vec2.hpp"
 #include <unordered_set>
 
 namespace Pretop::Window
@@ -141,6 +142,8 @@ namespace Pretop::Window
         virtual bool IsDown(Key key) = 0;
         virtual bool IsPressed(Key key) = 0;
         virtual bool IsReleased(Key key) = 0;
+
+        virtual Math::Vec2 MouseDelta() = 0;
 
         virtual void Pump() = 0;
     };

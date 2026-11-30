@@ -1,4 +1,5 @@
 #include "CameraController.hpp"
+#include <cmath>
 
 namespace Pretop::Controllers
 {
@@ -47,5 +48,8 @@ namespace Pretop::Controllers
         {
             this->_cam->Position.Z += speed * dt;
         }
+
+        this->_cam->Rotation.Z += this->_window->Input->MouseDelta().X * 0.001;
+        this->_cam->Rotation.X -= this->_window->Input->MouseDelta().Y * 0.001;
     }
 }

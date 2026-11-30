@@ -11,4 +11,5 @@
 | 11/28/2026 | Implement InputManager for Web.                                                    | 1           |  
 | 11/28/2026 | Created camera class.                                                              | .5          |  
 | 11/28/2026 | Use camera class in renderer.                                                      | .5          |  
-| Total      |                                                                                    | 18          |  
+| 11/28/2026 | Create controls for rotating camera.                                               | 2           |  
+| Total      |                                                                                    | 20          |  

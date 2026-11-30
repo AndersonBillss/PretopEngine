@@ -5,9 +5,9 @@ namespace Pretop::Math
 {
     struct Euler
     {
-        float X;
-        float Y;
-        float Z;
+        float X; // Pitch
+        float Y; // Yaw
+        float Z; // Roll
 
         Mat4x4 ToMatrix();
     };

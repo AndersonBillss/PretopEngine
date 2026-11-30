@@ -43,6 +43,7 @@ namespace Pretop::Window
         {
             this->Input = std::make_unique<GlfwInputManager>(this->_window);
         }
+        glfwSetWindowUserPointer(this->_window, this);
     }
 
     GlfwWindow::GlfwWindow(std::string title) : GlfwWindow(DefaultWidth, DefaultHeight, title) {}
