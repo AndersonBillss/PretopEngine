@@ -1,17 +1,17 @@
 #pragma once
 #include "../Rendering/Camera.hpp"
-#include "../Window/InputManager.hpp"
+#include "../Window/Window.hpp"
 
 namespace Pretop::Controllers
 {
     class CameraController
     {
     public:
-        CameraController(Rendering::Camera *cam, Window::InputManager *input);
+        CameraController(Rendering::Camera *cam, Pretop::Window::Window *window);
         void Process(double dt);
 
     private:
         Rendering::Camera *_cam;
-        Window::InputManager *_input;
+        Pretop::Window::Window *_window;
     };
 }

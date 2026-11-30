@@ -154,7 +154,7 @@ namespace Pretop::Demos
         state->Renderer = std::make_unique<Rendering::Renderer>(state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
         state->Camera.Rotation.X = -45 * Deg2Rad;
 
-        state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window->Input.get());
+        state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
         application.Run(
             [state, &application](
@@ -169,18 +169,6 @@ namespace Pretop::Demos
                 if (!state->Renderer->PollReady() || !state->ModelReady)
                 {
                     return;
-                }
-
-                if (state->Window->Input->IsPressed(Key::E))
-                {
-                    if (state->Window->IsCursorEnabled())
-                    {
-                        state->Window->DisableCursor();
-                    }
-                    else
-                    {
-                        state->Window->EnableCursor();
-                    }
                 }
 
                 state->Controller->Process(dt);
