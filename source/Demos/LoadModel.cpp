@@ -152,7 +152,6 @@ namespace Pretop::Demos
         application.LogQueueCommands();
 
         state->Renderer = std::make_unique<Rendering::Renderer>(state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
-        // state->Camera.Rotation.X = -45 * Deg2Rad;
 
         state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
@@ -175,7 +174,7 @@ namespace Pretop::Demos
 
                 state->Seconds += dt;
 
-                Mat4x4 r1 = (Euler{90.0f * (float)Deg2Rad, 0, /* state->Seconds */0}).ToMatrix();
+                Mat4x4 r1 = (Euler{90.0f * (float)Deg2Rad, state->Seconds, 0}).ToMatrix();
                 Mat4x4 s = Mat4x4::Scale(ModelScale);
                 Mat4x4 modelMatrix = r1 * s;
 
