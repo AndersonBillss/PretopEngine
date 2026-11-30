@@ -9,5 +9,6 @@
 | 11/27/2026 | Create and implement InputManager class.                                           | 1.5         |  
 | 11/28/2026 | Finish InputManager class and add simple controls to scene.                        | 1.5         |  
 | 11/28/2026 | Implement InputManager for Web.                                                    | 1           |  
-| 11/28/2026 | Created camera class.                                                              | 1           |  
-| Total      |                                                                                    | 17          |  
+| 11/28/2026 | Created camera class.                                                              | .5          |  
+| 11/28/2026 | Use camera class in renderer.                                                      | .5          |  
+| Total      |                                                                                    | 18          |  

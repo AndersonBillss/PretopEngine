@@ -32,6 +32,7 @@
 #include "../Core/JobSystem.hpp"
 
 #include "../Rendering/Renderer.hpp"
+#include "../Rendering/Camera.hpp"
 
 namespace Pretop::Demos
 {
@@ -68,7 +69,7 @@ namespace Pretop::Demos
         std::unique_ptr<Rendering::Renderer> Renderer;
 
         Pretop::Window::Window *Window;
-        Math::Vec3 CamTransform;
+        Rendering::Camera Camera;
 
         bool ModelReady = false;
 
@@ -147,6 +148,7 @@ namespace Pretop::Demos
         application.LogQueueCommands();
 
         state->Renderer = std::make_unique<Rendering::Renderer>(state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
+        state->Camera.Rotation.X = -45 * Deg2Rad;
 
         application.Run(
             [state, &application](
@@ -165,27 +167,27 @@ namespace Pretop::Demos
 
                 if (state->Window->Input->IsDown(Pretop::Window::Key::D))
                 {
-                    state->CamTransform.X -= speed * dt;
+                    state->Camera.Position.X -= speed * dt;
                 }
                 if (state->Window->Input->IsDown(Pretop::Window::Key::A))
                 {
-                    state->CamTransform.X += speed * dt;
+                    state->Camera.Position.X += speed * dt;
                 }
                 if (state->Window->Input->IsDown(Pretop::Window::Key::W))
                 {
-                    state->CamTransform.Y -= speed * dt;
+                    state->Camera.Position.Y -= speed * dt;
                 }
                 if (state->Window->Input->IsDown(Pretop::Window::Key::S))
                 {
-                    state->CamTransform.Y += speed * dt;
+                    state->Camera.Position.Y += speed * dt;
                 }
                 if (state->Window->Input->IsDown(Pretop::Window::Key::Space))
                 {
-                    state->CamTransform.Z -= speed * dt;
+                    state->Camera.Position.Z -= speed * dt;
                 }
                 if (state->Window->Input->IsDown(Pretop::Window::Key::LeftShift))
                 {
-                    state->CamTransform.Z += speed * dt;
+                    state->Camera.Position.Z += speed * dt;
                 }
 
                 state->Seconds += dt;
@@ -194,16 +196,8 @@ namespace Pretop::Demos
                 Mat4x4 s = Mat4x4::Scale(ModelScale);
                 Mat4x4 modelMatrix = r1 * s;
 
-                Mat4x4 r2 = (Euler{-45.0f * (float)Deg2Rad, 0, 0}).ToMatrix();
-                Mat4x4 t2 = Mat4x4::Transform(state->CamTransform.X, state->CamTransform.Y, state->CamTransform.Z);
-                Mat4x4 viewMatrix = r2 * t2;
-
-                float near = 0.01f;
-                float far = 100.0f;
-                Mat4x4 projectionMatrix = Mat4x4::Perspective(near, far, 60.0f * Deg2Rad, 640.0 / 480.0);
-
-                state->Renderer->UpdateMVP(modelMatrix, viewMatrix, projectionMatrix);
-                state->Renderer->Render(targetView);
+                state->Renderer->UpdateModelMatrix(modelMatrix);
+                state->Renderer->Render(targetView, state->Camera);
             });
     }
 

@@ -28,8 +28,17 @@ namespace Pretop::Rendering
         this->_objects.push_back(object);
     }
 
-    void Renderer::Render(WGPUTextureView windowView)
+    void Renderer::Render(WGPUTextureView windowView, Camera &cam)
     {
+        this->_uniforms.ViewMatrix = cam.GetViewMatrix();
+        this->_uniforms.ProjectionMatrix = cam.GetProjectionMatrix();
+        wgpuQueueWriteBuffer(
+            this->_ctx.Queue,
+            this->_uniformBuffer,
+            0,
+            &this->_uniforms,
+            sizeof(MyUniforms));
+
         WGPUCommandEncoderDescriptor encoderDescriptor = {
             /*.nextInChain=*/nullptr,
             /*.label=*/wgpuStr("Command encoder"),
@@ -80,17 +89,9 @@ namespace Pretop::Rendering
         wgpuCommandEncoderRelease(encoder);
     }
 
-    void Renderer::UpdateMVP(Math::Mat4x4 Model, Math::Mat4x4 View, Math::Mat4x4 Projection)
+    void Renderer::UpdateModelMatrix(Math::Mat4x4 Model)
     {
         this->_uniforms.ModelMatrix = Model;
-        this->_uniforms.ViewMatrix = View;
-        this->_uniforms.ProjectionMatrix = Projection;
-        wgpuQueueWriteBuffer(
-            this->_ctx.Queue,
-            this->_uniformBuffer,
-            0,
-            &this->_uniforms,
-            sizeof(MyUniforms));
     }
 
     bool Renderer::PollReady()

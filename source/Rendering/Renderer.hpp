@@ -2,6 +2,7 @@
 #include "../Asset/AssetManager.hpp"
 #include "../Core/GraphicsContext.hpp"
 #include "../Math/Linalg/Mat4x4.hpp"
+#include "Camera.hpp"
 
 namespace Pretop::Rendering
 {
@@ -17,8 +18,8 @@ namespace Pretop::Rendering
 
         Renderer(Pretop::Asset::AssetManager *assetManager, Core::GraphicsContext ctx, WGPUTextureFormat windowFormat);
         void AddObject(GpuMesh object);
-        void Render(WGPUTextureView windowView);
-        void UpdateMVP(Math::Mat4x4 Model, Math::Mat4x4 View, Math::Mat4x4 Projection);
+        void Render(WGPUTextureView windowView, Camera &cam);
+        void UpdateModelMatrix(Math::Mat4x4 Model);
         bool PollReady();
 
     private:
