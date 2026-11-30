@@ -31,12 +31,19 @@ namespace Pretop::Controllers
         {
             if (this->_window->IsCursorEnabled())
             {
+                this->_controlsEnabled = true;
                 this->_window->DisableCursor();
             }
             else
             {
+                this->_controlsEnabled = false;
                 this->_window->EnableCursor();
             }
+        }
+
+        if (!_controlsEnabled)
+        {
+            return;
         }
 
         Math::Vec3 forwardVector = GetForwardVector(this->_cam->Rotation);

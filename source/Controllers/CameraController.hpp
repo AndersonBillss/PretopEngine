@@ -13,5 +13,6 @@ namespace Pretop::Controllers
     private:
         Rendering::Camera *_cam;
         Pretop::Window::Window *_window;
+        bool _controlsEnabled = true;
     };
 }
