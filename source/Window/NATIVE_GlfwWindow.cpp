@@ -132,4 +132,18 @@ namespace Pretop::Window
         }
 #endif // PRETOP_PLATFORM_LINUX
     }
+
+    void GlfwWindow::DisableCursor()
+    {
+        glfwSetInputMode(this->_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    }
+
+    void GlfwWindow::EnableCursor()
+    {
+        glfwSetInputMode(this->_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    }
+    bool GlfwWindow::IsCursorEnabled()
+    {
+        return glfwGetInputMode(this->_window, GLFW_CURSOR) != GLFW_CURSOR_DISABLED;
+    }
 } // namespace Pretop::Window

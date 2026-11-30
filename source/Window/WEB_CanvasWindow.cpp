@@ -44,6 +44,10 @@ namespace Pretop::Window
             auto *self = static_cast<CanvasWindow *>(data);
             std::chrono::time_point now = std::chrono::steady_clock::now();
             double dtSeconds = std::chrono::duration_cast<std::chrono::duration<double>>(now - self->_lastFrame).count();
+            if (!self->_cursorShouldBeEnabled && self->IsCursorEnabled())
+            {
+                self->DisableCursor();
+            }
             self->_lastFrame = now;
             self->Input->Pump();
             self->_onTick(dtSeconds);
@@ -68,5 +72,29 @@ namespace Pretop::Window
         WGPUSurfaceDescriptor desc = WGPU_SURFACE_DESCRIPTOR_INIT;
         desc.nextInChain = &canvasSelector.chain;
         return wgpuInstanceCreateSurface(instance, &desc);
+    }
+
+    void CanvasWindow::DisableCursor()
+    {
+        this->_cursorShouldBeEnabled = false;
+        emscripten_request_pointerlock("canvas", false);
+    }
+
+    void CanvasWindow::EnableCursor()
+    {
+        this->_cursorShouldBeEnabled = true;
+        emscripten_exit_pointerlock();
+    }
+
+    bool CanvasWindow::IsCursorEnabled()
+    {
+        EmscriptenPointerlockChangeEvent status{};
+
+        if (emscripten_get_pointerlock_status(&status) == EMSCRIPTEN_RESULT_SUCCESS)
+        {
+            return !status.isActive;
+        }
+
+        return false;
     }
 } // namespace Pretop::Window

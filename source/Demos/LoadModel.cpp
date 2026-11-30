@@ -146,6 +146,7 @@ namespace Pretop::Demos
             Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb"));
 
         std::unique_ptr<Pretop::Window::Window> window = WindowFactory::CreateWindow("My Window");
+        window->DisableCursor();
         state->Window = window.get();
         application.SetWindow(std::move(window));
         application.LogQueueCommands();
@@ -168,6 +169,18 @@ namespace Pretop::Demos
                 if (!state->Renderer->PollReady() || !state->ModelReady)
                 {
                     return;
+                }
+
+                if (state->Window->Input->IsPressed(Key::E))
+                {
+                    if (state->Window->IsCursorEnabled())
+                    {
+                        state->Window->DisableCursor();
+                    }
+                    else
+                    {
+                        state->Window->EnableCursor();
+                    }
                 }
 
                 state->Controller->Process(dt);

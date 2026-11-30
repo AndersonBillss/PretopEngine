@@ -19,6 +19,10 @@ namespace Pretop::Window
         bool IsInitialized() override;
         WGPUSurface GetSurface(WGPUInstance instance) override;
 
+        void DisableCursor() override;
+        void EnableCursor() override;
+        bool IsCursorEnabled() override;
+
     private:
         Window::TickCallback _onTick;
         Window::ExitCallback _onExit;

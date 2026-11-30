@@ -18,7 +18,12 @@ namespace Pretop::Window
         bool IsInitialized() override;
         WGPUSurface GetSurface(WGPUInstance instance) override;
 
+        void DisableCursor() override;
+        void EnableCursor() override;
+        bool IsCursorEnabled() override;
+
     private:
+        bool _cursorShouldBeEnabled = false;
         Window::TickCallback _onTick;
         Window::ExitCallback _onExit;
         std::chrono::time_point<std::chrono::steady_clock, std::chrono::steady_clock::duration> _lastFrame;

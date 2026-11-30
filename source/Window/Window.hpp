@@ -25,6 +25,10 @@ namespace Pretop::Window
         virtual void Run() = 0;
         virtual WGPUSurface GetSurface(WGPUInstance instance) = 0;
 
+        virtual void DisableCursor() = 0;
+        virtual void EnableCursor() = 0;
+        virtual bool IsCursorEnabled() = 0;
+
         unsigned int Width = 0;
         unsigned int Height = 0;
 
