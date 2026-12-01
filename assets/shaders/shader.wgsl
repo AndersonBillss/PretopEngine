@@ -1,34 +1,40 @@
 struct VertexInput {
     @location(0) position: vec3f,
     @location(1) normal: vec3f,
-};
+}
 
 struct VertexOutput {
     @builtin(position) position: vec4f,
     @location(0) normal: vec3f,
-};
+}
 
-struct MyUniforms {
+struct CameraUniforms {
     projectionMatrix: mat4x4f,
     viewMatrix: mat4x4f,
+}
+
+struct ObjectUniforms {
     modelMatrix: mat4x4f,
     color: f32,
     time: f32,
-};
+}
 
-@group(0) @binding(0) var<uniform> uMyUniforms: MyUniforms;
+@group(0) @binding(0)
+var<uniform> uCameraUniforms: CameraUniforms;
+@group(1) @binding(0)
+var<uniform> uObjectUniforms: ObjectUniforms;
 
 @vertex
 fn vs_main(in: VertexInput) -> VertexOutput {
     var out: VertexOutput;
     var position = vec4f(in.position.x, in.position.y, in.position.z, 1.0);
 
-    position = uMyUniforms.modelMatrix * position;
-    position = uMyUniforms.viewMatrix * position;
-    position = uMyUniforms.projectionMatrix * position;
+    position = uObjectUniforms.modelMatrix * position;
+    position = uCameraUniforms.viewMatrix * position;
+    position = uCameraUniforms.projectionMatrix * position;
     out.position = position;
 
-    out.normal = (uMyUniforms.modelMatrix * vec4f(in.normal, 0.0)).xyz;
+    out.normal = (uObjectUniforms.modelMatrix * vec4f(in.normal, 0.0)).xyz;
     return out;
 }
 
