@@ -18,6 +18,12 @@
 #define GLFW_EXPOSE_NATIVE_X11
 #endif // PRETOP_PLATFORM_LINUX
 
+#ifdef PRETOP_PLATFORM_MACOS
+#define GLFW_EXPOSE_NATIVE_COCOA
+#import <Cocoa/Cocoa.h>
+#import <QuartzCore/CAMetalLayer.h>
+#endif // PRETOP_PLATFORM_MACOS
+
 #include <GLFW/glfw3native.h>
 
 namespace Pretop::Window
@@ -132,6 +138,24 @@ namespace Pretop::Window
         }
         }
 #endif // PRETOP_PLATFORM_LINUX
+#ifdef PRETOP_PLATFORM_MACOS
+        NSWindow *nativeWindow = glfwGetCocoaWindow(this->_window);
+        NSView *contentView = [nativeWindow contentView];
+        CAMetalLayer *metalLayer = [CAMetalLayer layer];
+        [contentView setWantsLayer:YES];
+        [contentView setLayer:metalLayer];
+
+        struct WGPUSurfaceSourceMetalLayer fromMetal{};
+        fromMetal.chain.sType = WGPUSType_SurfaceSourceMetalLayer;
+        fromMetal.chain.next = NULL;
+        fromMetal.layer = metalLayer;
+
+        WGPUSurfaceDescriptor surfaceDescriptor;
+        surfaceDescriptor.nextInChain = &fromMetal.chain;
+        surfaceDescriptor.label = WGPU_STRING_VIEW_INIT;
+
+        return wgpuInstanceCreateSurface(instance, &surfaceDescriptor);
+#endif // PRETOP_PLATFORM_MACOS
     }
 
     void GlfwWindow::DisableCursor()

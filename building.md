@@ -116,3 +116,44 @@ Follow the setup instructions for whatever OS your are using. Build and run the 
 ```
 uv run python cli.py run web
 ```
+
+# Building the Engine for Mac
+
+## Prerequisites
+
+Make sure the following tools are installed and available in your system `PATH`:
+
+- **git**
+- **UV**
+- **Python**
+- **CMake**
+- **Ninja**
+- **XCode 12.2+ (For Apple Clang)**
+
+---
+
+## Build Instructions
+
+1. Sync uv project:
+
+   ```
+   uv sync
+   ```
+
+2. Run the setup build:
+
+   ```
+   uv run cli.py setup
+   ```
+
+3. import assets:
+
+   ```
+   uv run cli.py import
+   ```
+
+4. Run the engine:
+
+   ```
+   uv run cli.py run native
+   ```

@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.21)
 
 project(PretopEngine LANGUAGES C CXX)
 
+if(APPLE)
+    enable_language(OBJC OBJCXX)
+endif()
+
 include(cmake/Sources.cmake)
 include(cmake/VfsFiles.cmake)
 

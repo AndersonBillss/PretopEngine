@@ -44,6 +44,13 @@ if(EMSCRIPTEN)
 
 else()
 
+    if(APPLE)
+        set_source_files_properties(
+            source/Window/NATIVE_GlfwWindow.cpp
+            PROPERTIES LANGUAGE OBJCXX
+        )
+    endif()
+
     # -----------------------------------------------------------------------
     # Dawn
     # -----------------------------------------------------------------------

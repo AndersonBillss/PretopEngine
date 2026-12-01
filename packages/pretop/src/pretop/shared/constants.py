@@ -38,9 +38,14 @@ if platform.system() == "Linux":
     COMPILER_C = "gcc"
     COMPILER_CPP = "g++"
 
+if platform.system() == "Darwin":
+    COMPILER_C = "clang"
+    COMPILER_CPP = "clang++"
+
 EXE_SUFFIX = ".exe"
-if platform.system() == "Linux":
+if platform.system() == "Linux" or platform.system() == "Darwin":
     EXE_SUFFIX = ""
+    
 
 CMAKE_COMMENT = "#"
 CPP_COMMENT = "//"
