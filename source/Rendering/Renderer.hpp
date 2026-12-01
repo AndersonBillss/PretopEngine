@@ -3,6 +3,7 @@
 #include "../Asset/AssetManager.hpp"
 #include "../Core/GraphicsContext.hpp"
 #include "../Math/Linalg/Mat4x4.hpp"
+#include "GpuMesh.hpp"
 #include "Camera.hpp"
 
 namespace Pretop::Rendering
@@ -10,13 +11,6 @@ namespace Pretop::Rendering
     class Renderer
     {
     public:
-        struct GpuMesh
-        {
-            WGPUBuffer vertexBuffer;
-            WGPUBuffer indexBuffer;
-            WGPUIndexFormat indexFormat;
-        };
-
         Renderer(Pretop::Asset::AssetManager *assetManager, Core::GraphicsContext ctx, WGPUTextureFormat windowFormat);
         void AddObject(GpuMesh object);
         void Render(WGPUTextureView windowView, Camera &cam);

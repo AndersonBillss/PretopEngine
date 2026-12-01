@@ -33,6 +33,7 @@
 
 #include "../Rendering/Renderer.hpp"
 #include "../Rendering/Camera.hpp"
+#include "../Rendering/GpuMesh.hpp"
 
 #include "../Controllers/CameraController.hpp"
 
@@ -121,7 +122,7 @@ namespace Pretop::Demos
             application.WriteVec(*state.Indices, indices);
         }
 
-        Rendering::Renderer::GpuMesh mesh{
+        Rendering::GpuMesh mesh{
             /* WGPUBuffer */ state.Vertices->WgpuBuffer,
             /* WGPUBuffer */ state.Indices->WgpuBuffer,
             /* WGPUIndexFormat */ state.IndexFormat,
