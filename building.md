@@ -97,26 +97,6 @@ Install the following dependencies:
    uv run python cli.py run native
    ```
 
-# Building the Engine for Web
-
-## Prerequisites
-
-Download and install the **[Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html)**.
-
-After installation, activate the Emscripten environment and make sure the following tools are available in your system `PATH`:
-
-- **Python**
-- **CMake**
-- **emcmake** (provided by the Emscripten SDK)
-
-## Build Instructions
-
-Follow the setup instructions for whatever OS your are using. Build and run the web target with:
-
-```
-uv run python cli.py run web
-```
-
 # Building the Engine for Mac
 
 ## Prerequisites
@@ -157,3 +137,23 @@ Make sure the following tools are installed and available in your system `PATH`:
    ```
    uv run cli.py run native
    ```
+
+# Building the Engine for Web
+
+## Prerequisites
+
+Download and install the **[Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html)**.
+
+After installation, activate the Emscripten environment and make sure the following tools are available in your system `PATH`:
+
+- **Python**
+- **CMake**
+- **emcmake** (provided by the Emscripten SDK)
+
+## Build Instructions
+
+Follow the setup instructions for whatever OS your are using. Build and run the web target with:
+
+```
+uv run python cli.py run web
+```
