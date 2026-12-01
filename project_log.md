@@ -13,4 +13,5 @@
 | 11/28/2026 | Use camera class in renderer.                                                      | .5          |  
 | 11/30/2026 | Create controls for rotating camera.                                               | 2           |  
 | 11/30/2026 | Implement CursorDelta for web.                                                     | 0.5         |  
-| Total      |                                                                                    | 20.5        |  
+| 11/30/2026 | Split rendering uniforms into two separate bind groups.                            | 1.5         |  
+| Total      |                                                                                    | 22          |  
