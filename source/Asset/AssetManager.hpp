@@ -4,6 +4,7 @@
 #include "AssetLoader.hpp"
 #include "AssetType.hpp"
 #include "AssetBuilders/AssetBuilder.hpp"
+#include "Reference.hpp"
 #include "../Rendering/GpuMesh.hpp"
 #include "../Core/JobSystem.hpp"
 #include "../Core/GraphicsContext.hpp"
@@ -29,24 +30,9 @@ namespace Pretop::Asset
             Failed,
         };
 
-        struct UntypedAssetReference
-        {
-            Core::Handle handle;
-        };
 
         template <class T>
-        struct AssetReference
-        {
-            Core::Handle handle;
-
-            constexpr operator UntypedAssetReference() const
-            {
-                return {handle};
-            }
-        };
-
-        template <class T>
-        AssetReference<T> castReference(UntypedAssetReference assetReference)
+        Reference<T> castReference(UntypedReference assetReference)
         {
             return {assetReference.handle};
         }
@@ -74,40 +60,40 @@ namespace Pretop::Asset
             Core::GraphicsContext graphicsContext);
         ~AssetManager();
 
-        AssetReference<ParsedData> LoadModel(AssetId assetId);
-        AssetResult GetGlbData(AssetReference<ParsedData> reference, ParsedData **data);
+        Reference<ParsedData> LoadModel(AssetId assetId);
+        AssetResult GetGlbData(Reference<ParsedData> reference, ParsedData **data);
 
-        AssetReference<RHI::Shader> LoadShaderModule(AssetId assetId);
-        AssetResult GetShaderModule(AssetReference<RHI::Shader> reference, RHI::Shader **shader);
+        Reference<RHI::Shader> LoadShaderModule(AssetId assetId);
+        AssetResult GetShaderModule(Reference<RHI::Shader> reference, RHI::Shader **shader);
 
-        AssetReference<WGPUTexture> LoadTexture(AssetId assetId);
-        AssetResult GetTexture(AssetReference<WGPUTexture> reference, WGPUTexture **texture);
+        Reference<WGPUTexture> LoadTexture(AssetId assetId);
+        AssetResult GetTexture(Reference<WGPUTexture> reference, WGPUTexture **texture);
 
-        AssetReference<Rendering::GpuMesh> LoadGpuMesh(AssetId assetId);
-        AssetResult GetGpuMesh(AssetReference<WGPUTexture> reference, Rendering::GpuMesh **mesh);
+        Reference<Rendering::GpuMesh> LoadGpuMesh(AssetId assetId);
+        AssetResult GetGpuMesh(Reference<WGPUTexture> reference, Rendering::GpuMesh **mesh);
 
-        UntypedAssetReference LoadAsset(AssetId assetId, std::unique_ptr<AssetBuilder> assetBuilder)
+        UntypedReference LoadAsset(AssetId assetId, std::unique_ptr<AssetBuilder> assetBuilder)
         {
             return _loadAsset(assetId, std::move(assetBuilder));
         };
-        AssetResult GetAsset(UntypedAssetReference reference, AssetType type, void **data);
+        AssetResult GetAsset(UntypedReference reference, AssetType type, void **data);
 
-        AssetResult GetResult(UntypedAssetReference reference);
-        std::string GetError(UntypedAssetReference reference);
-        void Release(UntypedAssetReference reference);
+        AssetResult GetResult(UntypedReference reference);
+        std::string GetError(UntypedReference reference);
+        void Release(UntypedReference reference);
 
         template <class T>
-        AssetReference<T> CopyReference(AssetReference<T> reference)
+        Reference<T> CopyReference(Reference<T> reference)
         {
-            return {CopyReference(reinterpret_cast<UntypedAssetReference>(reference)).handle};
+            return {CopyReference(reinterpret_cast<UntypedReference>(reference)).handle};
         };
-        UntypedAssetReference CopyReference(UntypedAssetReference reference);
+        UntypedReference CopyReference(UntypedReference reference);
 
     private:
-        UntypedAssetReference _loadAsset(AssetId assetId, std::unique_ptr<AssetBuilder> assetBuilder);
-        AssetResult _getAsset(UntypedAssetReference reference, AssetType type, AssetEntry **entry);
+        UntypedReference _loadAsset(AssetId assetId, std::unique_ptr<AssetBuilder> assetBuilder);
+        AssetResult _getAsset(UntypedReference reference, AssetType type, AssetEntry **entry);
 
-        UntypedAssetReference _addReferenceRecord(AssetId assetId);
+        UntypedReference _addReferenceRecord(AssetId assetId);
 
         std::unique_ptr<AssetLoader> _assetLoader;
         Core::GraphicsContext _graphicsContext;

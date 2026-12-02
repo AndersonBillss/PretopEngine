@@ -51,14 +51,14 @@ namespace
         Pretop::Core::JobSystem jobs;
         std::unique_ptr<Pretop::Asset::AssetManager> Assets;
 
-        Pretop::Asset::AssetManager::AssetReference<Pretop::RHI::Shader> ShaderRef;
+        Pretop::Asset::Reference<Pretop::RHI::Shader> ShaderRef;
         Pretop::RHI::Shader *Shader;
         WGPURenderPassDepthStencilAttachment DepthStencilAttachment;
         WGPUBindGroupLayout bindGroupLayout;
         WGPURenderPipeline pipeline;
         bool ShaderLoaded = false;
 
-        Pretop::Asset::AssetManager::AssetReference<WGPUTexture> TextureRef;
+        Pretop::Asset::Reference<WGPUTexture> TextureRef;
         WGPUTexture *Texture;
         bool TextureLoaded = false;
 

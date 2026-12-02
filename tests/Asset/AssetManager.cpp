@@ -207,10 +207,10 @@ TEST_CASE("CopyReference creates an independent reference to the same asset", "[
     MockAssetLoader *loaderView = loader.get();
     Pretop::Asset::AssetManager manager(std::move(loader), {});
 
-    Pretop::Asset::AssetManager::UntypedAssetReference original = manager.LoadAsset(
+    Pretop::Asset::UntypedReference original = manager.LoadAsset(
         23,
         std::make_unique<TestAssetBuilder>(assetDataDestructionCount));
-    Pretop::Asset::AssetManager::UntypedAssetReference copy = manager.CopyReference(original);
+    Pretop::Asset::UntypedReference copy = manager.CopyReference(original);
     // CHECK(copy.handle.Index != original.handle.Index || copy.handle.Generation != original.handle.Generation);
 
     loaderView->CompleteLoad();
@@ -298,7 +298,7 @@ TEST_CASE("AssetManager reports invalid references and type mismatches", "[Asset
     MockAssetLoader *loaderView = loader.get();
     Pretop::Asset::AssetManager manager(std::move(loader), {});
 
-    Pretop::Asset::AssetManager::UntypedAssetReference invalidReference{{0, 0}};
+    Pretop::Asset::UntypedReference invalidReference{{0, 0}};
     void *assetData = nullptr;
     CHECK(manager.GetResult(invalidReference) == Pretop::Asset::AssetManager::AssetResult::InvalidReference);
     CHECK(manager.GetAsset(invalidReference, Pretop::Asset::AssetType::Texture, &assetData) ==

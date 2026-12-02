@@ -62,7 +62,7 @@ namespace Pretop::Demos
     {
         std::unique_ptr<Core::JobSystem> Jobs;
         std::unique_ptr<AssetManager> Assets;
-        AssetManager::AssetReference<ParsedData> ModelRef;
+        Asset::Reference<ParsedData> ModelRef;
         ParsedData *Model;
 
         std::unique_ptr<Buffer> Vertices;
