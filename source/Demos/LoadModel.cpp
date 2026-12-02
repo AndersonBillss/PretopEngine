@@ -151,7 +151,8 @@ namespace Pretop::Demos
         application.SetWindow(std::move(window));
         application.LogQueueCommands();
 
-        state->Renderer = std::make_unique<Rendering::Renderer>(state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
+        state->Renderer = std::make_unique<Rendering::Renderer>(
+            state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
         state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
         application.Run(

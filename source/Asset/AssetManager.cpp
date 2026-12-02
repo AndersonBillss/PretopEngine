@@ -5,6 +5,7 @@
 #include "AssetBuilders/GlbAssetBuilder.hpp"
 #include "AssetBuilders/ShaderModuleAssetBuilder.hpp"
 #include "AssetBuilders/TextureAssetBuilder.hpp"
+#include "AssetBuilders/GpuMeshAssetBuilder.hpp"
 
 #include <memory>
 #include <string>
@@ -63,6 +64,17 @@ namespace Pretop::Asset
     AssetManager::AssetResult AssetManager::GetTexture(AssetReference<WGPUTexture> reference, WGPUTexture **texture)
     {
         return this->GetAsset(reference, AssetType::Texture, (void **)texture);
+    }
+
+    AssetManager::AssetReference<Rendering::GpuMesh> AssetManager::LoadGpuMesh(AssetId assetId)
+    {
+        std::unique_ptr<GpuMeshAssetBuilder> builder = std::make_unique<GpuMeshAssetBuilder>(this->_graphicsContext);
+        return castReference<Rendering::GpuMesh>(this->LoadAsset(assetId, std::move(builder)));
+    }
+
+    AssetManager::AssetResult AssetManager::GetGpuMesh(AssetReference<WGPUTexture> reference, Rendering::GpuMesh **mesh)
+    {
+        return this->GetAsset(reference, AssetType::GpuMesh, (void **)mesh);
     }
 
     AssetManager::AssetResult AssetManager::GetAsset(UntypedAssetReference reference, AssetType type, void **data)

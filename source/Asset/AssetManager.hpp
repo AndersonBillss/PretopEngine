@@ -4,6 +4,7 @@
 #include "AssetLoader.hpp"
 #include "AssetType.hpp"
 #include "AssetBuilders/AssetBuilder.hpp"
+#include "../Rendering/GpuMesh.hpp"
 #include "../Core/JobSystem.hpp"
 #include "../Core/GraphicsContext.hpp"
 #include "../Core/PagedVector.hpp"
@@ -81,6 +82,9 @@ namespace Pretop::Asset
 
         AssetReference<WGPUTexture> LoadTexture(AssetId assetId);
         AssetResult GetTexture(AssetReference<WGPUTexture> reference, WGPUTexture **texture);
+
+        AssetReference<Rendering::GpuMesh> LoadGpuMesh(AssetId assetId);
+        AssetResult GetGpuMesh(AssetReference<WGPUTexture> reference, Rendering::GpuMesh **mesh);
 
         UntypedAssetReference LoadAsset(AssetId assetId, std::unique_ptr<AssetBuilder> assetBuilder)
         {
