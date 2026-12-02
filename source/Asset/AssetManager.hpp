@@ -30,13 +30,6 @@ namespace Pretop::Asset
             Failed,
         };
 
-
-        template <class T>
-        Reference<T> castReference(UntypedReference assetReference)
-        {
-            return {assetReference.handle};
-        }
-
         using AssetId = uint64_t;
 
     private:
@@ -61,16 +54,16 @@ namespace Pretop::Asset
         ~AssetManager();
 
         Reference<ParsedData> LoadModel(AssetId assetId);
-        AssetResult GetGlbData(Reference<ParsedData> reference, ParsedData **data);
+        AssetResult GetGlbData(Reference<ParsedData> &reference, ParsedData **data);
 
         Reference<RHI::Shader> LoadShaderModule(AssetId assetId);
-        AssetResult GetShaderModule(Reference<RHI::Shader> reference, RHI::Shader **shader);
+        AssetResult GetShaderModule(Reference<RHI::Shader> &reference, RHI::Shader **shader);
 
         Reference<WGPUTexture> LoadTexture(AssetId assetId);
-        AssetResult GetTexture(Reference<WGPUTexture> reference, WGPUTexture **texture);
+        AssetResult GetTexture(Reference<WGPUTexture> &reference, WGPUTexture **texture);
 
         Reference<Rendering::GpuMesh> LoadGpuMesh(AssetId assetId);
-        AssetResult GetGpuMesh(Reference<WGPUTexture> reference, Rendering::GpuMesh **mesh);
+        AssetResult GetGpuMesh(Reference<WGPUTexture> &reference, Rendering::GpuMesh **mesh);
 
         UntypedReference LoadAsset(AssetId assetId, std::unique_ptr<AssetBuilder> assetBuilder)
         {

@@ -36,10 +36,10 @@ namespace Pretop::Asset
         AssetId assetId)
     {
         std::unique_ptr<GlbAssetBuilder> builder = std::make_unique<GlbAssetBuilder>();
-        return castReference<ParsedData>(this->LoadAsset(assetId, std::move(builder)));
+        return CastReference<ParsedData>(this->LoadAsset(assetId, std::move(builder)), this);
     }
 
-    AssetManager::AssetResult AssetManager::GetGlbData(Reference<ParsedData> reference, ParsedData **data)
+    AssetManager::AssetResult AssetManager::GetGlbData(Reference<ParsedData> &reference, ParsedData **data)
     {
         return this->GetAsset(reference, AssetType::GLB, (void **)data);
     };
@@ -47,10 +47,10 @@ namespace Pretop::Asset
     Reference<RHI::Shader> AssetManager::LoadShaderModule(AssetId assetId)
     {
         std::unique_ptr<ShaderModuleAssetBuilder> builder = std::make_unique<ShaderModuleAssetBuilder>(this->_graphicsContext);
-        return castReference<RHI::Shader>(this->LoadAsset(assetId, std::move(builder)));
+        return CastReference<RHI::Shader>(this->LoadAsset(assetId, std::move(builder)), this);
     }
 
-    AssetManager::AssetResult AssetManager::GetShaderModule(Reference<RHI::Shader> reference, RHI::Shader **shader)
+    AssetManager::AssetResult AssetManager::GetShaderModule(Reference<RHI::Shader> &reference, RHI::Shader **shader)
     {
         return this->GetAsset(reference, AssetType::Shader, (void **)shader);
     }
@@ -58,10 +58,10 @@ namespace Pretop::Asset
     Reference<WGPUTexture> AssetManager::LoadTexture(AssetId assetId)
     {
         std::unique_ptr<TextureAssetBuilder> builder = std::make_unique<TextureAssetBuilder>(this->_graphicsContext);
-        return castReference<WGPUTexture>(this->LoadAsset(assetId, std::move(builder)));
+        return CastReference<WGPUTexture>(this->LoadAsset(assetId, std::move(builder)), this);
     }
 
-    AssetManager::AssetResult AssetManager::GetTexture(Reference<WGPUTexture> reference, WGPUTexture **texture)
+    AssetManager::AssetResult AssetManager::GetTexture(Reference<WGPUTexture> &reference, WGPUTexture **texture)
     {
         return this->GetAsset(reference, AssetType::Texture, (void **)texture);
     }
@@ -69,10 +69,10 @@ namespace Pretop::Asset
     Reference<Rendering::GpuMesh> AssetManager::LoadGpuMesh(AssetId assetId)
     {
         std::unique_ptr<GpuMeshAssetBuilder> builder = std::make_unique<GpuMeshAssetBuilder>(this->_graphicsContext);
-        return castReference<Rendering::GpuMesh>(this->LoadAsset(assetId, std::move(builder)));
+        return CastReference<Rendering::GpuMesh>(this->LoadAsset(assetId, std::move(builder)), this);
     }
 
-    AssetManager::AssetResult AssetManager::GetGpuMesh(Reference<WGPUTexture> reference, Rendering::GpuMesh **mesh)
+    AssetManager::AssetResult AssetManager::GetGpuMesh(Reference<WGPUTexture> &reference, Rendering::GpuMesh **mesh)
     {
         return this->GetAsset(reference, AssetType::GpuMesh, (void **)mesh);
     }
