@@ -8,5 +8,6 @@ namespace Pretop::Asset
         Shader,
         GLB,
         Texture,
+        GpuMesh,
     };
 }
