@@ -108,10 +108,4 @@ namespace Pretop::Asset
     {
         return {assetReference, assets};
     }
-
-    // template <class T>
-    // Reference<T> castReference(UntypedReference assetReference, AssetManager *assets)
-    // {
-    //     return CastReference<T>(assetReference, assets);
-    // }
 }
