@@ -2,6 +2,13 @@
 
 #include "UntypedReference.hpp"
 
+#include "LoadGlb.hpp"
+#include "AssetType.hpp"
+#include "AssetResult.hpp"
+#include "../RHI/Shader.hpp"
+#include "../Rendering/GpuMesh.hpp"
+
+#include <webgpu/webgpu.h>
 #include <utility>
 
 namespace Pretop::Asset
@@ -10,6 +17,33 @@ namespace Pretop::Asset
 
     namespace Detail
     {
+        template <class T>
+        struct AssetTraits;
+
+        template <>
+        struct AssetTraits<ParsedData>
+        {
+            static constexpr AssetType Type = AssetType::GLB;
+        };
+
+        template <>
+        struct AssetTraits<RHI::Shader>
+        {
+            static constexpr AssetType Type = AssetType::Shader;
+        };
+
+        template <>
+        struct AssetTraits<WGPUTexture>
+        {
+            static constexpr AssetType Type = AssetType::Texture;
+        };
+
+        template <>
+        struct AssetTraits<Rendering::GpuMesh>
+        {
+            static constexpr AssetType Type = AssetType::GpuMesh;
+        };
+
         template <class Manager>
         UntypedReference copyReference(Manager *manager, UntypedReference reference)
         {
@@ -20,6 +54,12 @@ namespace Pretop::Asset
         void releaseReference(Manager *manager, UntypedReference reference)
         {
             manager->Release(reference);
+        }
+
+        template <class Manager>
+        AssetResult getAsset(Manager *manager, UntypedReference reference, AssetType type, void **data)
+        {
+            return manager->GetAsset(reference, type, data);
         }
     }
 
@@ -76,6 +116,11 @@ namespace Pretop::Asset
                 other._owner = nullptr;
             }
             return *this;
+        }
+
+        AssetResult GetData(T **data)
+        {
+            return Detail::getAsset(this->_owner, {this->_handle}, Detail::AssetTraits<T>::Type, reinterpret_cast<void **>(data));
         }
 
         ~Reference()

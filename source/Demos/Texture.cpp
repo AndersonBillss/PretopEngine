@@ -110,13 +110,13 @@ namespace
 
     void LoadShaderStage(TextureDemoData *state)
     {
-        Pretop::Asset::AssetManager::AssetResult shaderLoadStatus =
+        Pretop::Asset::AssetResult shaderLoadStatus =
             state->Assets->GetShaderModule(state->ShaderRef, &state->Shader);
-        if (shaderLoadStatus == Pretop::Asset::AssetManager::AssetResult::NotReady)
+        if (shaderLoadStatus == Pretop::Asset::AssetResult::NotReady)
         {
             return;
         }
-        if (shaderLoadStatus != Pretop::Asset::AssetManager::AssetResult::Success)
+        if (shaderLoadStatus != Pretop::Asset::AssetResult::Success)
         {
             std::cout << state->Assets->GetError(state->ShaderRef) << std::endl;
             exit(1);

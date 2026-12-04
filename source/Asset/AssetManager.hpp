@@ -5,6 +5,7 @@
 #include "AssetType.hpp"
 #include "AssetBuilders/AssetBuilder.hpp"
 #include "Reference.hpp"
+#include "AssetResult.hpp"
 #include "../Rendering/GpuMesh.hpp"
 #include "../Core/JobSystem.hpp"
 #include "../Core/GraphicsContext.hpp"
@@ -21,15 +22,6 @@ namespace Pretop::Asset
     class AssetManager
     {
     public:
-        enum class AssetResult
-        {
-            Success,
-            InvalidReference,
-            WrongType,
-            NotReady,
-            Failed,
-        };
-
         using AssetId = uint64_t;
 
     private:
@@ -43,7 +35,7 @@ namespace Pretop::Asset
             AssetType Type;
             std::string ErrorText;
             std::unique_ptr<AssetData> Data;
-            AssetManager::AssetResult Result;
+            AssetResult Result;
             uint32_t RefCount = 0;
         };
 

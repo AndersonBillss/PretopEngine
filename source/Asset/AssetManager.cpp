@@ -39,7 +39,7 @@ namespace Pretop::Asset
         return CastReference<ParsedData>(this->LoadAsset(assetId, std::move(builder)), this);
     }
 
-    AssetManager::AssetResult AssetManager::GetGlbData(Reference<ParsedData> &reference, ParsedData **data)
+    AssetResult AssetManager::GetGlbData(Reference<ParsedData> &reference, ParsedData **data)
     {
         return this->GetAsset(reference, AssetType::GLB, (void **)data);
     };
@@ -50,7 +50,7 @@ namespace Pretop::Asset
         return CastReference<RHI::Shader>(this->LoadAsset(assetId, std::move(builder)), this);
     }
 
-    AssetManager::AssetResult AssetManager::GetShaderModule(Reference<RHI::Shader> &reference, RHI::Shader **shader)
+    AssetResult AssetManager::GetShaderModule(Reference<RHI::Shader> &reference, RHI::Shader **shader)
     {
         return this->GetAsset(reference, AssetType::Shader, (void **)shader);
     }
@@ -61,7 +61,7 @@ namespace Pretop::Asset
         return CastReference<WGPUTexture>(this->LoadAsset(assetId, std::move(builder)), this);
     }
 
-    AssetManager::AssetResult AssetManager::GetTexture(Reference<WGPUTexture> &reference, WGPUTexture **texture)
+    AssetResult AssetManager::GetTexture(Reference<WGPUTexture> &reference, WGPUTexture **texture)
     {
         return this->GetAsset(reference, AssetType::Texture, (void **)texture);
     }
@@ -72,15 +72,15 @@ namespace Pretop::Asset
         return CastReference<Rendering::GpuMesh>(this->LoadAsset(assetId, std::move(builder)), this);
     }
 
-    AssetManager::AssetResult AssetManager::GetGpuMesh(Reference<WGPUTexture> &reference, Rendering::GpuMesh **mesh)
+    AssetResult AssetManager::GetGpuMesh(Reference<WGPUTexture> &reference, Rendering::GpuMesh **mesh)
     {
         return this->GetAsset(reference, AssetType::GpuMesh, (void **)mesh);
     }
 
-    AssetManager::AssetResult AssetManager::GetAsset(UntypedReference reference, AssetType type, void **data)
+    AssetResult AssetManager::GetAsset(UntypedReference reference, AssetType type, void **data)
     {
         AssetEntry *entry = nullptr;
-        AssetManager::AssetResult result = this->_getAsset(reference, type, &entry);
+        AssetResult result = this->_getAsset(reference, type, &entry);
         if (data != nullptr && result == AssetResult::Success)
         {
             entry->Data->GetData();
@@ -89,7 +89,7 @@ namespace Pretop::Asset
         return result;
     }
 
-    AssetManager::AssetResult AssetManager::GetResult(UntypedReference reference)
+    AssetResult AssetManager::GetResult(UntypedReference reference)
     {
         return _getAsset(reference, AssetType::Undefined, nullptr);
     }
@@ -203,13 +203,13 @@ namespace Pretop::Asset
                 AssetEntry &record = it->second;
                 if (status == AssetLoader::Status::Ready)
                 {
-                    record.Result = AssetManager::AssetResult::Success;
+                    record.Result = AssetResult::Success;
                     auto data = ctx->Builder->FinalizeLoadStep();
                     record.Data = std::move(data);
                 }
                 else if (status == AssetLoader::Status::Error)
                 {
-                    record.Result = AssetManager::AssetResult::Failed;
+                    record.Result = AssetResult::Failed;
                     record.ErrorText = loader.GetError(handle);
                 }
                 loader.Release(handle);
@@ -222,18 +222,18 @@ namespace Pretop::Asset
                             /* Type */ assetType,
                             /* ErrorText */ "",
                             /* Data */ nullptr,
-                            /* Result */ AssetManager::AssetResult::NotReady,
+                            /* Result */ AssetResult::NotReady,
                             /* RefCount */ 1,
                         });
 
         return _addReferenceRecord(assetId);
     }
 
-    AssetManager::AssetResult AssetManager::_getAsset(UntypedReference reference, AssetType type, AssetEntry **entry)
+    AssetResult AssetManager::_getAsset(UntypedReference reference, AssetType type, AssetEntry **entry)
     {
         if (!this->_records.IsValid(reference.handle))
         {
-            return AssetManager::AssetResult::InvalidReference;
+            return AssetResult::InvalidReference;
         }
 
         AssetReferenceRecord *record = this->_records[reference.handle];

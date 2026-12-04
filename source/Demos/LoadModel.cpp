@@ -83,8 +83,8 @@ namespace Pretop::Demos
     void InitializeModel(Application &application, DemoState &state)
     {
         std::cout << "Initializing Model..." << std::endl;
-        AssetManager::AssetResult modelLoadStatus = state.Assets->GetGlbData(state.ModelRef, &state.Model);
-        if (modelLoadStatus != AssetManager::AssetResult::Success)
+        AssetResult modelLoadStatus = state.Assets->GetGlbData(state.ModelRef, &state.Model);
+        if (modelLoadStatus != AssetResult::Success)
             return;
 
         state.Vertices = std::make_unique<Buffer>(

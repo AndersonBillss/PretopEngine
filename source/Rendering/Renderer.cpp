@@ -110,9 +110,9 @@ namespace Pretop::Rendering
         }
         Pretop::RHI::Shader *shader;
         auto result = this->_assetManager->GetShaderModule(this->_shaderRef, &shader);
-        if (result != Asset::AssetManager::AssetResult::Success)
+        if (result != Asset::AssetResult::Success)
         {
-            if (result != Asset::AssetManager::AssetResult::NotReady)
+            if (result != Asset::AssetResult::NotReady)
             {
                 std::cout << this->_assetManager->GetError(this->_shaderRef) << std::endl;
             }

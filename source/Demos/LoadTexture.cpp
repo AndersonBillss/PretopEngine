@@ -96,12 +96,12 @@ namespace
     void LoadShaderStage(TextureDemoData *state)
     {
 
-        Pretop::Asset::AssetManager::AssetResult shaderLoadStatus = state->Assets->GetShaderModule(state->ShaderRef, &state->Shader);
-        if (state->ShaderLoaded || shaderLoadStatus == Pretop::Asset::AssetManager::AssetResult::NotReady)
+        Pretop::Asset::AssetResult shaderLoadStatus = state->Assets->GetShaderModule(state->ShaderRef, &state->Shader);
+        if (state->ShaderLoaded || shaderLoadStatus == Pretop::Asset::AssetResult::NotReady)
         {
             return;
         }
-        if (shaderLoadStatus != Pretop::Asset::AssetManager::AssetResult::Success)
+        if (shaderLoadStatus != Pretop::Asset::AssetResult::Success)
         {
             std::cout << "Error loading Shader: " << state->Assets->GetError(state->ShaderRef) << std::endl;
             exit(1);
@@ -339,12 +339,12 @@ namespace
 
     void LoadTextureStage(TextureDemoData *state)
     {
-        Pretop::Asset::AssetManager::AssetResult textureLoadStatus = state->Assets->GetTexture(state->TextureRef, &state->Texture);
-        if (state->TextureLoaded || textureLoadStatus == Pretop::Asset::AssetManager::AssetResult::NotReady)
+        Pretop::Asset::AssetResult textureLoadStatus = state->Assets->GetTexture(state->TextureRef, &state->Texture);
+        if (state->TextureLoaded || textureLoadStatus == Pretop::Asset::AssetResult::NotReady)
         {
             return;
         }
-        if (textureLoadStatus != Pretop::Asset::AssetManager::AssetResult::Success)
+        if (textureLoadStatus != Pretop::Asset::AssetResult::Success)
         {
             exit(1);
         }
