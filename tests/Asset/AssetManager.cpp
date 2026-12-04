@@ -145,7 +145,7 @@ TEST_CASE("AssetManager deletes a loaded asset after its final reference is rele
 
     void *assetData = nullptr;
     REQUIRE(manager.GetAsset(reference, Pretop::Asset::AssetType::Texture, &assetData) ==
-            Pretop::Asset::AssetManager::AssetResult::Success);
+            Pretop::Asset::AssetResult::Success);
     REQUIRE(*static_cast<int *>(assetData) == 42);
     CHECK_FALSE(loaderView->AssetExists());
     CHECK_FALSE(loaderView->HasBytes());
@@ -158,7 +158,7 @@ TEST_CASE("AssetManager deletes a loaded asset after its final reference is rele
     CHECK(loaderView->ReleaseCount() == 1);
     CHECK(assetDataDestructionCount == 1);
     CHECK(manager.GetAsset(reference, Pretop::Asset::AssetType::Texture, &assetData) ==
-          Pretop::Asset::AssetManager::AssetResult::InvalidReference);
+          Pretop::Asset::AssetResult::InvalidReference);
 }
 
 TEST_CASE("AssetManager loads a shared asset once and frees it after all references are released", "[Asset][AssetManager]")
@@ -177,24 +177,24 @@ TEST_CASE("AssetManager loads a shared asset once and frees it after all referen
     void *firstAssetData = nullptr;
     void *secondAssetData = nullptr;
     REQUIRE(manager.GetAsset(firstReference, Pretop::Asset::AssetType::Texture, &firstAssetData) ==
-            Pretop::Asset::AssetManager::AssetResult::Success);
+            Pretop::Asset::AssetResult::Success);
     REQUIRE(manager.GetAsset(secondReference, Pretop::Asset::AssetType::Texture, &secondAssetData) ==
-            Pretop::Asset::AssetManager::AssetResult::Success);
+            Pretop::Asset::AssetResult::Success);
     CHECK(firstAssetData == secondAssetData);
     CHECK(assetDataDestructionCount == 0);
 
     manager.Release(firstReference);
 
     CHECK(manager.GetAsset(firstReference, Pretop::Asset::AssetType::Texture, &firstAssetData) ==
-          Pretop::Asset::AssetManager::AssetResult::InvalidReference);
+          Pretop::Asset::AssetResult::InvalidReference);
     REQUIRE(manager.GetAsset(secondReference, Pretop::Asset::AssetType::Texture, &secondAssetData) ==
-            Pretop::Asset::AssetManager::AssetResult::Success);
+            Pretop::Asset::AssetResult::Success);
     CHECK(assetDataDestructionCount == 0);
 
     manager.Release(secondReference);
 
     CHECK(manager.GetAsset(secondReference, Pretop::Asset::AssetType::Texture, &secondAssetData) ==
-          Pretop::Asset::AssetManager::AssetResult::InvalidReference);
+          Pretop::Asset::AssetResult::InvalidReference);
     CHECK(loaderView->ReadCount() == 1);
     CHECK(loaderView->ReleaseCount() == 1);
     CHECK(assetDataDestructionCount == 1);
@@ -218,24 +218,24 @@ TEST_CASE("CopyReference creates an independent reference to the same asset", "[
     void *originalData = nullptr;
     void *copyData = nullptr;
     REQUIRE(manager.GetAsset(original, Pretop::Asset::AssetType::Texture, &originalData) ==
-            Pretop::Asset::AssetManager::AssetResult::Success);
+            Pretop::Asset::AssetResult::Success);
     REQUIRE(manager.GetAsset(copy, Pretop::Asset::AssetType::Texture, &copyData) ==
-            Pretop::Asset::AssetManager::AssetResult::Success);
+            Pretop::Asset::AssetResult::Success);
     CHECK(originalData == copyData);
 
     manager.Release(original);
 
     CHECK(manager.GetAsset(original, Pretop::Asset::AssetType::Texture, &originalData) ==
-          Pretop::Asset::AssetManager::AssetResult::InvalidReference);
+          Pretop::Asset::AssetResult::InvalidReference);
     REQUIRE(assetDataDestructionCount == 0);
     REQUIRE(manager.GetAsset(copy, Pretop::Asset::AssetType::Texture, &copyData) ==
-            Pretop::Asset::AssetManager::AssetResult::Success);
+            Pretop::Asset::AssetResult::Success);
     CHECK(copyData == originalData);
 
     manager.Release(copy);
 
     CHECK(manager.GetAsset(copy, Pretop::Asset::AssetType::Texture, &copyData) ==
-          Pretop::Asset::AssetManager::AssetResult::InvalidReference);
+          Pretop::Asset::AssetResult::InvalidReference);
     CHECK(assetDataDestructionCount == 1);
 }
 
@@ -248,16 +248,16 @@ TEST_CASE("AssetManager reports not-ready and successful load statuses", "[Asset
     auto reference = manager.LoadAsset(31, std::make_unique<TestAssetBuilder>(assetDataDestructionCount));
 
     void *assetData = nullptr;
-    CHECK(manager.GetResult(reference) == Pretop::Asset::AssetManager::AssetResult::NotReady);
+    CHECK(manager.GetResult(reference) == Pretop::Asset::AssetResult::NotReady);
     CHECK(manager.GetAsset(reference, Pretop::Asset::AssetType::Texture, &assetData) ==
-          Pretop::Asset::AssetManager::AssetResult::NotReady);
+          Pretop::Asset::AssetResult::NotReady);
     CHECK(manager.GetError(reference) == "Asset is not ready");
 
     loaderView->CompleteLoad();
 
-    CHECK(manager.GetResult(reference) == Pretop::Asset::AssetManager::AssetResult::Success);
+    CHECK(manager.GetResult(reference) == Pretop::Asset::AssetResult::Success);
     CHECK(manager.GetAsset(reference, Pretop::Asset::AssetType::Texture, &assetData) ==
-          Pretop::Asset::AssetManager::AssetResult::Success);
+          Pretop::Asset::AssetResult::Success);
     CHECK(manager.GetError(reference).empty());
     CHECK(loaderView->StatusQueriesAfterRelease() == 0);
     CHECK(loaderView->ErrorQueriesAfterRelease() == 0);
@@ -280,9 +280,9 @@ TEST_CASE("AssetManager reports loader failures", "[Asset][AssetManager]")
     loaderView->FailLoad(errorMessage);
 
     void *assetData = nullptr;
-    CHECK(manager.GetResult(reference) == Pretop::Asset::AssetManager::AssetResult::Failed);
+    CHECK(manager.GetResult(reference) == Pretop::Asset::AssetResult::Failed);
     CHECK(manager.GetAsset(reference, Pretop::Asset::AssetType::Texture, &assetData) ==
-          Pretop::Asset::AssetManager::AssetResult::Failed);
+          Pretop::Asset::AssetResult::Failed);
     CHECK(manager.GetError(reference) == errorMessage);
     CHECK(finalizeCount == 0);
     CHECK(loaderView->ReleaseCount() == 1);
@@ -300,15 +300,15 @@ TEST_CASE("AssetManager reports invalid references and type mismatches", "[Asset
 
     Pretop::Asset::UntypedReference invalidReference{{0, 0}};
     void *assetData = nullptr;
-    CHECK(manager.GetResult(invalidReference) == Pretop::Asset::AssetManager::AssetResult::InvalidReference);
+    CHECK(manager.GetResult(invalidReference) == Pretop::Asset::AssetResult::InvalidReference);
     CHECK(manager.GetAsset(invalidReference, Pretop::Asset::AssetType::Texture, &assetData) ==
-          Pretop::Asset::AssetManager::AssetResult::InvalidReference);
+          Pretop::Asset::AssetResult::InvalidReference);
     CHECK(manager.GetError(invalidReference) == "Asset reference is invalid");
 
     int assetDataDestructionCount = 0;
     auto reference = manager.LoadAsset(33, std::make_unique<TestAssetBuilder>(assetDataDestructionCount));
     loaderView->CompleteLoad();
     CHECK(manager.GetAsset(reference, Pretop::Asset::AssetType::Shader, &assetData) ==
-          Pretop::Asset::AssetManager::AssetResult::WrongType);
+          Pretop::Asset::AssetResult::WrongType);
     manager.Release(reference);
 }
