@@ -23,7 +23,7 @@ namespace Pretop::Rendering
         this->_objectBindGroupLayout = this->_createObjectBindGroupLayout();
     }
 
-    void Renderer::AddObject(Pretop::Asset::Reference<GpuMesh> object)
+    Core::Handle Renderer::AddObject(Pretop::Asset::Reference<GpuMesh> object)
     {
         WGPUBufferDescriptor objectBufferDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
         objectBufferDesc.label = wgpuStr("Object Uniform Buffer");
@@ -47,19 +47,21 @@ namespace Pretop::Rendering
         objectbindGroupDesc.entries = &objectBindings;
         WGPUBindGroup objectBindGroup = wgpuDeviceCreateBindGroup(_ctx.Device, &objectbindGroupDesc);
 
-        wgpuQueueWriteBuffer(
-            this->_ctx.Queue,
-            uniforms,
-            0,
-            &initialUniforms,
-            sizeof(ObjectUniforms));
-
         ObjectData data = {
             /* .Mesh= */ object,
             /* .Uniforms= */ uniforms,
+            /* .UniformBuffer= */ initialUniforms,
+            /* .UniformsDirty= */ true,
             /* .BindGroup= */ objectBindGroup,
         };
-        this->_objects.Add(data);
+        return this->_objects.Add(data);
+    }
+
+    void Renderer::SetObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale)
+    {
+        auto *data = this->_objects[objectHandle];
+        data->Uniforms = _createObjectUniforms(position, rotation, scale);
+        data->UniformsDirty = true;
     }
 
     void Renderer::Render(WGPUTextureView windowView, Camera &cam)
@@ -107,6 +109,17 @@ namespace Pretop::Rendering
             GpuMesh *objectMesh = nullptr;
             if (objectData->Mesh.GetData(&objectMesh) == Pretop::Asset::AssetResult::Success)
             {
+                if (objectData->UniformsDirty)
+                {
+                    wgpuQueueWriteBuffer(
+                        this->_ctx.Queue,
+                        objectData->UniformBuffer,
+                        0,
+                        &objectData->Uniforms,
+                        sizeof(ObjectUniforms));
+                    objectData->UniformsDirty = false;
+                }
+
                 wgpuRenderPassEncoderSetVertexBuffer(
                     renderPass, 0, objectMesh->VertexBuffer, 0, wgpuBufferGetSize(objectMesh->VertexBuffer));
                 wgpuRenderPassEncoderSetIndexBuffer(
@@ -131,10 +144,6 @@ namespace Pretop::Rendering
         wgpuQueueSubmit(this->_ctx.Queue, 1, &commandBuffer);
 
         wgpuCommandEncoderRelease(encoder);
-    }
-
-    void Renderer::UpdateModelMatrix(Math::Mat4x4 Model)
-    {
     }
 
     bool Renderer::PollReady()

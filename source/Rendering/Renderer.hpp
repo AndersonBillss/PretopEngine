@@ -12,9 +12,9 @@ namespace Pretop::Rendering
     {
     public:
         Renderer(Pretop::Asset::AssetManager *assetManager, Core::GraphicsContext ctx, WGPUTextureFormat windowFormat);
-        void AddObject(Pretop::Asset::Reference<GpuMesh> object);
+        Core::Handle AddObject(Pretop::Asset::Reference<GpuMesh> object);
+        void SetObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale);
         void Render(WGPUTextureView windowView, Camera &cam);
-        void UpdateModelMatrix(Math::Mat4x4 Model);
         bool PollReady();
 
     private:
@@ -42,7 +42,9 @@ namespace Pretop::Rendering
         struct ObjectData
         {
             Asset::Reference<GpuMesh> Mesh;
-            WGPUBuffer Uniforms;
+            WGPUBuffer UniformBuffer;
+            ObjectUniforms Uniforms;
+            bool UniformsDirty = false;
             WGPUBindGroup BindGroup;
         };
 

@@ -36,17 +36,6 @@ namespace Pretop::Demos
     using namespace Pretop::Window;
 
     const float speed = 2;
-
-    struct MyUniforms
-    {
-        Mat4x4 ProjectionMatrix;
-        Mat4x4 ViewMatrix;
-        Mat4x4 ModelMatrix;
-        float Color;
-        float Time;
-        float Pad[2];
-    };
-
     const float ModelScale = 0.5f;
 
     struct DemoState
@@ -54,6 +43,8 @@ namespace Pretop::Demos
         std::unique_ptr<Core::JobSystem> Jobs;
         std::unique_ptr<AssetManager> Assets;
         std::unique_ptr<Rendering::Renderer> Renderer;
+
+        Core::Handle ModelHandle;
 
         Pretop::Window::Window *Window;
         Rendering::Camera Camera;
@@ -80,7 +71,7 @@ namespace Pretop::Demos
         state->Renderer = std::make_unique<Rendering::Renderer>(
             state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
 
-        state->Renderer->AddObject(
+        state->ModelHandle = state->Renderer->AddObject(
             state->Assets->LoadGpuMesh(
                 Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb")));
 
@@ -100,11 +91,12 @@ namespace Pretop::Demos
                 state->Controller->Process(dt);
                 state->Seconds += dt;
 
-                Mat4x4 r1 = (Euler{90.0f * (float)Deg2Rad, state->Seconds, 0}).ToMatrix();
-                Mat4x4 s = Mat4x4::Scale(ModelScale);
-                Mat4x4 modelMatrix = r1 * s;
+                state->Renderer->SetObject(
+                    state->ModelHandle,
+                    Vec3{0, 0, 0},
+                    Euler{90.0f * (float)Deg2Rad, state->Seconds, 0},
+                    ModelScale);
 
-                state->Renderer->UpdateModelMatrix(modelMatrix);
                 state->Renderer->Render(targetView, state->Camera);
             });
     }
