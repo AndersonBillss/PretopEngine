@@ -378,7 +378,7 @@ namespace Pretop::Rendering
         Math::Mat4x4 rotateMat = rotation.ToMatrix();
         Math::Mat4x4 scaleMat = Math::Mat4x4::Scale(scale);
         ObjectUniforms uniforms = {
-            /* .ModelMatrix= */ rotateMat * scaleMat * transformMat,
+            /* .ModelMatrix= */ transformMat * rotateMat * scaleMat,
             /* .Color= */ 0,
             /* .Time= */ 0,
         };

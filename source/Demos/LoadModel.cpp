@@ -36,7 +36,6 @@ namespace Pretop::Demos
     using namespace Pretop::Window;
 
     const float speed = 2;
-    const float ModelScale = 0.5f;
 
     struct DemoState
     {
@@ -44,7 +43,8 @@ namespace Pretop::Demos
         std::unique_ptr<AssetManager> Assets;
         std::unique_ptr<Rendering::Renderer> Renderer;
 
-        Core::Handle ModelHandle;
+        Core::Handle Model1Handle;
+        Core::Handle Model2Handle;
 
         Pretop::Window::Window *Window;
         Rendering::Camera Camera;
@@ -71,9 +71,15 @@ namespace Pretop::Demos
         state->Renderer = std::make_unique<Rendering::Renderer>(
             state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
 
-        state->ModelHandle = state->Renderer->AddObject(
-            state->Assets->LoadGpuMesh(
-                Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb")));
+        auto mammothModel = state->Assets->LoadGpuMesh(
+            Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb"));
+        state->Model1Handle = state->Renderer->AddObject(mammothModel);
+        state->Model2Handle = state->Renderer->AddObject(mammothModel);
+        state->Renderer->SetObject(
+            state->Model2Handle,
+            Vec3{1, 1, 0},
+            Euler{90.0f * (float)Deg2Rad, 0, 0},
+            0.2f);
 
         state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
@@ -92,10 +98,10 @@ namespace Pretop::Demos
                 state->Seconds += dt;
 
                 state->Renderer->SetObject(
-                    state->ModelHandle,
-                    Vec3{0, 0, 0},
+                    state->Model1Handle,
+                    Vec3{-1, -1, 0},
                     Euler{90.0f * (float)Deg2Rad, state->Seconds, 0},
-                    ModelScale);
+                    0.5f);
 
                 state->Renderer->Render(targetView, state->Camera);
             });
