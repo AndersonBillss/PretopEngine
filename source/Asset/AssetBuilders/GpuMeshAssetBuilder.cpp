@@ -23,11 +23,11 @@ namespace Pretop::Asset
         vertexBufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Vertex;
         vertexBufferDesc.size = this->_parsedData.Vertices.size() * sizeof(Vertex);
         vertexBufferDesc.mappedAtCreation = false;
-        this->_assetData->data.vertexBuffer =
+        this->_assetData->data.VertexBuffer =
             wgpuDeviceCreateBuffer(this->_context.Device, &vertexBufferDesc);
         wgpuQueueWriteBuffer(
             this->_context.Queue,
-            this->_assetData->data.vertexBuffer,
+            this->_assetData->data.VertexBuffer,
             0,
             this->_parsedData.Vertices.data(),
             vertexBufferDesc.size);
@@ -36,7 +36,7 @@ namespace Pretop::Asset
             [this](const auto &indices)
             {
                 using Index = typename std::decay_t<decltype(indices)>::value_type;
-                this->_assetData->data.indexFormat =
+                this->_assetData->data.IndexFormat =
                     std::is_same<Index, uint16_t>::value
                         ? WGPUIndexFormat_Uint16
                         : WGPUIndexFormat_Uint32;
@@ -45,11 +45,11 @@ namespace Pretop::Asset
                 indexBufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Index;
                 indexBufferDesc.size = indices.size() * sizeof(Index);
                 indexBufferDesc.mappedAtCreation = false;
-                this->_assetData->data.indexBuffer =
+                this->_assetData->data.IndexBuffer =
                     wgpuDeviceCreateBuffer(this->_context.Device, &indexBufferDesc);
                 wgpuQueueWriteBuffer(
                     this->_context.Queue,
-                    this->_assetData->data.indexBuffer,
+                    this->_assetData->data.IndexBuffer,
                     0,
                     indices.data(),
                     indexBufferDesc.size);

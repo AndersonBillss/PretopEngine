@@ -5,8 +5,8 @@ namespace Pretop::Rendering
 {
     struct GpuMesh
     {
-        WGPUBuffer vertexBuffer;
-        WGPUBuffer indexBuffer;
-        WGPUIndexFormat indexFormat;
+        WGPUBuffer VertexBuffer;
+        WGPUBuffer IndexBuffer;
+        WGPUIndexFormat IndexFormat;
     };
 }

@@ -22,7 +22,7 @@ namespace Pretop::Rendering
         this->_shaderLoaded = false;
     }
 
-    void Renderer::AddObject(GpuMesh object)
+    void Renderer::AddObject(Pretop::Asset::Reference<GpuMesh> object)
     {
         this->_objects.push_back(object);
     }
@@ -71,17 +71,22 @@ namespace Pretop::Rendering
         };
         WGPURenderPassEncoder renderPass = wgpuCommandEncoderBeginRenderPass(encoder, &renderPassDescriptor);
 
-        wgpuRenderPassEncoderSetPipeline(renderPass, this->_pipeline);
-        wgpuRenderPassEncoderSetVertexBuffer(
-            renderPass, 0, this->_objects[0].vertexBuffer, 0, wgpuBufferGetSize(this->_objects[0].vertexBuffer));
-        wgpuRenderPassEncoderSetIndexBuffer(
-            renderPass, this->_objects[0].indexBuffer, this->_objects[0].indexFormat, 0, wgpuBufferGetSize(this->_objects[0].indexBuffer));
-        wgpuRenderPassEncoderSetBindGroup(renderPass, 0, this->_cameraBindGroup, 0, nullptr);
-        wgpuRenderPassEncoderSetBindGroup(renderPass, 1, this->_objectBindGroup, 0, nullptr);
+        GpuMesh *objectMesh = nullptr;
+        if (this->_objects[0].GetData(&objectMesh) == Pretop::Asset::AssetResult::Success)
+        {
+            wgpuRenderPassEncoderSetPipeline(renderPass, this->_pipeline);
+            wgpuRenderPassEncoderSetVertexBuffer(
+                renderPass, 0, objectMesh->VertexBuffer, 0, wgpuBufferGetSize(objectMesh->VertexBuffer));
+            wgpuRenderPassEncoderSetIndexBuffer(
+                renderPass, objectMesh->IndexBuffer, objectMesh->IndexFormat, 0, wgpuBufferGetSize(objectMesh->IndexBuffer));
+            wgpuRenderPassEncoderSetBindGroup(renderPass, 0, this->_cameraBindGroup, 0, nullptr);
+            wgpuRenderPassEncoderSetBindGroup(renderPass, 1, this->_objectBindGroup, 0, nullptr);
 
-        int indexSize = this->_objects[0].indexFormat == WGPUIndexFormat_Uint16 ? sizeof(uint16_t) : sizeof(uint32_t);
-        wgpuRenderPassEncoderDrawIndexed(
-            renderPass, wgpuBufferGetSize(this->_objects[0].indexBuffer) / indexSize, 1, 0, 0, 0);
+            int indexSize = objectMesh->IndexFormat == WGPUIndexFormat_Uint16 ? sizeof(uint16_t) : sizeof(uint32_t);
+            wgpuRenderPassEncoderDrawIndexed(
+                renderPass, wgpuBufferGetSize(objectMesh->IndexBuffer) / indexSize, 1, 0, 0, 0);
+        }
+
         wgpuRenderPassEncoderEnd(renderPass);
         wgpuRenderPassEncoderRelease(renderPass);
 

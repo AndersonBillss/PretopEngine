@@ -9,13 +9,13 @@ namespace Pretop::Asset
 
     GpuMeshAssetData::~GpuMeshAssetData()
     {
-        if (this->data.vertexBuffer != nullptr)
+        if (this->data.VertexBuffer != nullptr)
         {
-            wgpuBufferRelease(this->data.vertexBuffer);
+            wgpuBufferRelease(this->data.VertexBuffer);
         }
-        if (this->data.indexBuffer != nullptr)
+        if (this->data.IndexBuffer != nullptr)
         {
-            wgpuBufferRelease(this->data.indexBuffer);
+            wgpuBufferRelease(this->data.IndexBuffer);
         }
     }
 }

@@ -5,23 +5,14 @@
 #include <chrono>
 #define _USE_MATH_DEFINES
 #include <cmath>
-#include "../PrintStringView.hpp"
 
-#include "../Window/WindowFactory.hpp"
 #include "../SHARED_/GetAssetId.hpp"
 
-#include "../RHI/Application.hpp"
-#include "../RHI/Device.hpp"
-#include "../RHI/Shader.hpp"
-#include "../RHI/Pipeline.hpp"
-#include "../RHI/CommandBuffer.hpp"
-#include "../RHI/RenderPassCommand.hpp"
-#include "../RHI/VertexLayout.hpp"
-#include "../RHI/BindingLayout.hpp"
-#include "../RHI/Buffer.hpp"
-#include "../RHI/BindGroup.hpp"
+#include "../Window/WindowFactory.hpp"
 
-#include "../Math/CeilToBufferOffset.hpp"
+#include "../RHI/Application.hpp"
+#include "../RHI/Shader.hpp"
+
 #include "../Math/Linalg/Mat4x4.hpp"
 #include "../Math/Constants.hpp"
 #include "../Math/Euler.hpp"
@@ -62,76 +53,14 @@ namespace Pretop::Demos
     {
         std::unique_ptr<Core::JobSystem> Jobs;
         std::unique_ptr<AssetManager> Assets;
-        Asset::Reference<ParsedData> ModelRef;
-        ParsedData *Model;
-
-        std::unique_ptr<Buffer> Vertices;
-        std::unique_ptr<Buffer> Indices;
-        WGPUIndexFormat IndexFormat = WGPUIndexFormat_Undefined;
-
         std::unique_ptr<Rendering::Renderer> Renderer;
 
         Pretop::Window::Window *Window;
         Rendering::Camera Camera;
         std::unique_ptr<Controllers::CameraController> Controller;
 
-        bool ModelReady = false;
-
         float Seconds;
     };
-
-    void InitializeModel(Application &application, DemoState &state)
-    {
-        std::cout << "Initializing Model..." << std::endl;
-        AssetResult modelLoadStatus = state.ModelRef.GetData(&state.Model);
-        if (modelLoadStatus != AssetResult::Success)
-            return;
-
-        state.Vertices = std::make_unique<Buffer>(
-            application.Device.get(),
-            state.Model->Vertices.size() * sizeof(Vertex),
-            WGPUBufferUsage_CopyDst | WGPUBufferUsage_Vertex);
-        application.WriteVec(*state.Vertices, state.Model->Vertices);
-
-        size_t indicesSize = 0;
-        if (std::holds_alternative<std::vector<uint32_t>>(state.Model->Indices))
-        {
-            auto &indices = std::get<std::vector<uint32_t>>(state.Model->Indices);
-            indicesSize = indices.size() * sizeof(uint32_t);
-            state.IndexFormat = WGPUIndexFormat_Uint32;
-        }
-        else
-        {
-            auto &indices = std::get<std::vector<uint16_t>>(state.Model->Indices);
-            indicesSize = indices.size() * sizeof(uint16_t);
-            state.IndexFormat = WGPUIndexFormat_Uint16;
-        }
-
-        state.Indices = std::make_unique<Buffer>(
-            application.Device.get(),
-            indicesSize,
-            WGPUBufferUsage_CopyDst | WGPUBufferUsage_Index);
-        if (state.IndexFormat == WGPUIndexFormat_Uint32)
-        {
-            auto &indices = std::get<std::vector<uint32_t>>(state.Model->Indices);
-            application.WriteVec(*state.Indices, indices);
-        }
-        else
-        {
-            auto &indices = std::get<std::vector<uint16_t>>(state.Model->Indices);
-            application.WriteVec(*state.Indices, indices);
-        }
-
-        Rendering::GpuMesh mesh{
-            /* WGPUBuffer */ state.Vertices->WgpuBuffer,
-            /* WGPUBuffer */ state.Indices->WgpuBuffer,
-            /* WGPUIndexFormat */ state.IndexFormat,
-        };
-        state.Renderer->AddObject(mesh);
-
-        state.ModelReady = true;
-        std::cout << "Model initialized!" << std::endl;
-    }
 
     void Start(Application &application)
     {
@@ -143,9 +72,6 @@ namespace Pretop::Demos
                 std::move(Pretop::Asset::CreateGeneratedAssetCatalog())),
             application.GetGraphicsContext());
 
-        state->ModelRef = state->Assets->LoadModel(
-            Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb"));
-
         std::unique_ptr<Pretop::Window::Window> window = WindowFactory::CreateWindow("My Window");
         state->Window = window.get();
         application.SetWindow(std::move(window));
@@ -153,6 +79,11 @@ namespace Pretop::Demos
 
         state->Renderer = std::make_unique<Rendering::Renderer>(
             state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
+
+        state->Renderer->AddObject(
+            state->Assets->LoadGpuMesh(
+                Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb")));
+
         state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
         application.Run(
@@ -161,11 +92,7 @@ namespace Pretop::Demos
                 WGPUTextureView targetView)
             {
                 state->Jobs->PumpMainThreadCompletions();
-                if (!state->ModelReady)
-                {
-                    InitializeModel(application, *state);
-                }
-                if (!state->Renderer->PollReady() || !state->ModelReady)
+                if (!state->Renderer->PollReady())
                 {
                     return;
                 }
