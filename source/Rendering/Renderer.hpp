@@ -37,6 +37,15 @@ namespace Pretop::Rendering
             float Pad[2];
         };
 
+        ObjectUniforms _createObjectUniforms(Math::Vec3 position, Math::Euler rotation, float scale);
+
+        struct ObjectData
+        {
+            Asset::Reference<GpuMesh> Mesh;
+            WGPUBuffer Uniforms;
+            WGPUBindGroup BindGroup;
+        };
+
         CameraUniforms _cameraUniforms;
         ObjectUniforms _objectUniforms;
         Core::GraphicsContext _ctx;
@@ -44,13 +53,11 @@ namespace Pretop::Rendering
         WGPUTextureView _windowView;
         WGPURenderPassDepthStencilAttachment _depthStencilAttachment;
         WGPUBindGroup _cameraBindGroup;
-        WGPUBindGroup _objectBindGroup;
-        WGPUBuffer _uniformBuffer;
+        WGPUBindGroupLayout _objectBindGroupLayout;
         WGPUBuffer _cameraUniformBuffer;
-        WGPUBuffer _objectUniformBuffer;
         WGPURenderPipeline _pipeline;
         WGPUTextureFormat _windowFormat;
-        std::vector<Asset::Reference<GpuMesh>> _objects;
+        Core::RecordTable<ObjectData> _objects;
         bool _shaderLoaded;
     };
 }
