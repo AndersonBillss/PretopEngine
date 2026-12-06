@@ -18,7 +18,6 @@ namespace Pretop::Rendering
     {
         this->_ctx = ctx;
         this->_windowFormat = windowFormat;
-        this->_assetManager = assetManager;
         this->_shaderRef = assetManager->LoadShaderModule(Pretop::Utils::GetAssetId("shaders/shader.wgsl"));
         this->_shaderLoaded = false;
     }
@@ -114,7 +113,7 @@ namespace Pretop::Rendering
         {
             if (result != Asset::AssetResult::NotReady)
             {
-                std::cout << this->_assetManager->GetError(this->_shaderRef) << std::endl;
+                std::cout << this->_shaderRef.GetError() << std::endl;
             }
             return false;
         }

@@ -16,4 +16,5 @@
 | 11/30/2026 | Split rendering uniforms into two separate bind groups.                            | 1.5         |  
 | 12/1/2026  | Add support for MacOS.                                                             | 1           |  
 | 12/2/2026  | Change Reference class to use RAII.                                                | 1           |  
-| Total      |                                                                                    | 23          |  
+| 12/5/2026  | Create methods to get data from asset references.                                  | 1           |  
+| Total      |                                                                                    | 24          |  

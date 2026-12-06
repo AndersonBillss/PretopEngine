@@ -61,6 +61,18 @@ namespace Pretop::Asset
         {
             return manager->GetAsset(reference, type, data);
         }
+
+        template <class Manager>
+        AssetResult getResult(Manager *manager, UntypedReference reference)
+        {
+            return manager->GetResult(reference);
+        }
+
+        template <class Manager>
+        std::string getError(Manager *manager, UntypedReference reference)
+        {
+            return manager->GetError(reference);
+        }
     }
 
     template <class T>
@@ -121,6 +133,16 @@ namespace Pretop::Asset
         AssetResult GetData(T **data)
         {
             return Detail::getAsset(this->_owner, {this->_handle}, Detail::AssetTraits<T>::Type, reinterpret_cast<void **>(data));
+        }
+
+        AssetResult GetStatus()
+        {
+            return Detail::getAsset(this->_owner, {this->_handle}, AssetType::Undefined, nullptr);
+        }
+
+        std::string GetError()
+        {
+            return Detail::getError(this->_owner, {this->_handle});
         }
 
         ~Reference()

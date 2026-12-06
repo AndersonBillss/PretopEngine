@@ -40,7 +40,6 @@ namespace Pretop::Rendering
         CameraUniforms _cameraUniforms;
         ObjectUniforms _objectUniforms;
         Core::GraphicsContext _ctx;
-        Asset::AssetManager *_assetManager;
         Asset::Reference<RHI::Shader> _shaderRef;
         WGPUTextureView _windowView;
         WGPURenderPassDepthStencilAttachment _depthStencilAttachment;
