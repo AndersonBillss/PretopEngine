@@ -17,4 +17,5 @@
 | 12/1/2026  | Add support for MacOS.                                                             | 1           |  
 | 12/2/2026  | Change Reference class to use RAII.                                                | 1           |  
 | 12/5/2026  | Create methods to get data from asset references.                                  | 1           |  
+| 12/6/2026  | Draw multiple objects with renderer.                                               | 1.5         |  
 | Total      |                                                                                    | 24          |  
