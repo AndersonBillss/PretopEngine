@@ -83,7 +83,7 @@ namespace Pretop::Demos
     void InitializeModel(Application &application, DemoState &state)
     {
         std::cout << "Initializing Model..." << std::endl;
-        AssetResult modelLoadStatus = state.Assets->GetGlbData(state.ModelRef, &state.Model);
+        AssetResult modelLoadStatus = state.ModelRef.GetData(&state.Model);
         if (modelLoadStatus != AssetResult::Success)
             return;
 

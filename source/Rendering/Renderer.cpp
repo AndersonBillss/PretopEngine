@@ -109,7 +109,7 @@ namespace Pretop::Rendering
             return true;
         }
         Pretop::RHI::Shader *shader;
-        auto result = this->_assetManager->GetShaderModule(this->_shaderRef, &shader);
+        auto result = this->_shaderRef.GetData(&shader);
         if (result != Asset::AssetResult::Success)
         {
             if (result != Asset::AssetResult::NotReady)
