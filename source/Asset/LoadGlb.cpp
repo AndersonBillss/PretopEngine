@@ -120,6 +120,7 @@ namespace Pretop::Asset
             throw ModelParseError("Position accessor is not a 3D vector of floats");
         }
         uint32_t posBufferViewIndex = posAccessor["bufferView"];
+        uint32_t posAccessorOffset = posAccessor.value("byteOffset", 0u);
 
         nlohmann::json normAccessor = accessors[normIndex];
         std::string normAccessorType = normAccessor["type"];
@@ -130,6 +131,7 @@ namespace Pretop::Asset
             throw ModelParseError("Normal accessor is not a 3D vector of floats");
         }
         uint32_t normBufferViewIndex = normAccessor["bufferView"];
+        uint32_t normAccessorOffset = normAccessor.value("byteOffset", 0u);
 
         if (posCount != normCount)
         {
@@ -141,6 +143,7 @@ namespace Pretop::Asset
         std::string indicesAccessorType = indicesAccessor["type"];
         uint32_t indicesAccessorComponentType = indicesAccessor["componentType"];
         uint32_t indicesCount = indicesAccessor["count"];
+        uint32_t indicesAccessorOffset = indicesAccessor.value("byteOffset", 0u);
         if (indicesAccessorType != "SCALAR")
         {
             throw ModelParseError("Indices accessor is not a scalar");
@@ -165,6 +168,7 @@ namespace Pretop::Asset
         {
             posBufferOffset = posBufferView["byteOffset"];
         }
+        uint32_t posByteStride = posBufferView.value("byteStride", 3u * sizeof(float));
 
         nlohmann::json normBufferView = bufferViews[normBufferViewIndex];
         uint32_t normBufferIndex = normBufferView["buffer"];
@@ -173,6 +177,7 @@ namespace Pretop::Asset
         {
             normBufferOffset = normBufferView["byteOffset"];
         }
+        uint32_t normByteStride = normBufferView.value("byteStride", 3u * sizeof(float));
         // std::cout << "posBufferOffset: " << posBufferOffset << std::endl;
         // std::cout << "normBufferOffset: " << normBufferOffset << std::endl;
 
@@ -193,25 +198,26 @@ namespace Pretop::Asset
             throw ModelParseError("Second chunk is not binary");
         }
         const std::byte *binaryChunkStart = jsonChunkBytes + 8;
-        const std::byte *posChunkStart = binaryChunkStart + posBufferOffset;
-        const std::byte *normChunkStart = binaryChunkStart + normBufferOffset;
-        const std::byte *indicesChunkStart = binaryChunkStart + indicesBufferOffset;
+        const std::byte *posChunkStart = binaryChunkStart + posBufferOffset + posAccessorOffset;
+        const std::byte *normChunkStart = binaryChunkStart + normBufferOffset + normAccessorOffset;
+        const std::byte *indicesChunkStart = binaryChunkStart + indicesBufferOffset + indicesAccessorOffset;
 
         ParsedData result;
         std::vector<Vertex> vertices;
         for (uint32_t i = 0; i < posCount; i++)
         {
-            uint32_t base = i * 3 * sizeof(float);
+            uint32_t posBase = i * posByteStride;
+            uint32_t normBase = i * normByteStride;
             Vertex v;
             v.Position = {
-                ReadFloatLE(posChunkStart + base + 0),
-                ReadFloatLE(posChunkStart + base + 4),
-                ReadFloatLE(posChunkStart + base + 8),
+                ReadFloatLE(posChunkStart + posBase + 0),
+                ReadFloatLE(posChunkStart + posBase + 4),
+                ReadFloatLE(posChunkStart + posBase + 8),
             };
             v.Normal = {
-                ReadFloatLE(normChunkStart + base + 0),
-                ReadFloatLE(normChunkStart + base + 4),
-                ReadFloatLE(normChunkStart + base + 8),
+                ReadFloatLE(normChunkStart + normBase + 0),
+                ReadFloatLE(normChunkStart + normBase + 4),
+                ReadFloatLE(normChunkStart + normBase + 8),
             };
             vertices.push_back(v);
         }

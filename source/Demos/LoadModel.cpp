@@ -45,6 +45,7 @@ namespace Pretop::Demos
 
         Core::Handle Model1Handle;
         Core::Handle Model2Handle;
+        Core::Handle Model3Handle;
 
         Pretop::Window::Window *Window;
         Rendering::Camera Camera;
@@ -73,13 +74,21 @@ namespace Pretop::Demos
 
         auto mammothModel = state->Assets->LoadGpuMesh(
             Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb"));
+        auto cubeModel = state->Assets->LoadGpuMesh(
+            Pretop::Utils::GetAssetId("models/Box.glb"));
         state->Model1Handle = state->Renderer->AddObject(mammothModel);
         state->Model2Handle = state->Renderer->AddObject(mammothModel);
+        state->Model3Handle = state->Renderer->AddObject(cubeModel);
         state->Renderer->SetObject(
             state->Model2Handle,
             Vec3{1, 1, 0},
             Euler{90.0f * (float)Deg2Rad, 0, 0},
             0.2f);
+        state->Renderer->SetObject(
+            state->Model3Handle,
+            Vec3{2, 0, 0},
+            Euler{90.0f * (float)Deg2Rad, 0, 0},
+            0.5f);
 
         state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
