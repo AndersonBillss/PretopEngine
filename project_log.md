@@ -19,4 +19,4 @@
 | 12/5/2026  | Create methods to get data from asset references.                                  | 1           |  
 | 12/6/2026  | Draw multiple objects with renderer.                                               | 1.5         |  
 | 12/6/2026  | Fix errors loading box GLB model                                                   | .5          |  
-| Total      |                                                                                    | 26         |  
+| Total      |                                                                                    | 27         |  
