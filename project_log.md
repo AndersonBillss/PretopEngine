@@ -12,10 +12,11 @@
 | 11/28/2026 | Created camera class.                                                              | .5          |  
 | 11/28/2026 | Use camera class in renderer.                                                      | .5          |  
 | 11/30/2026 | Create controls for rotating camera.                                               | 2           |  
-| 11/30/2026 | Implement CursorDelta for web.                                                     | 0.5         |  
+| 11/30/2026 | Implement CursorDelta for web.                                                     | .5          |  
 | 11/30/2026 | Split rendering uniforms into two separate bind groups.                            | 1.5         |  
 | 12/1/2026  | Add support for MacOS.                                                             | 1           |  
 | 12/2/2026  | Change Reference class to use RAII.                                                | 1           |  
 | 12/5/2026  | Create methods to get data from asset references.                                  | 1           |  
 | 12/6/2026  | Draw multiple objects with renderer.                                               | 1.5         |  
-| Total      |                                                                                    | 24          |  
+| 12/6/2026  | Fix errors loading box GLB model                                                   | .5          |  
+| Total      |                                                                                    | 26         |  
