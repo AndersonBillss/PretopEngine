@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An introduction to WebGPU: its device model, pipelines, shaders, and command flow."
+    />
+    <title>WebGPU — A Practical Overview</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f14;
+        --panel: #111923;
+        --panel-light: #172330;
+        --line: #293949;
+        --text: #edf3f8;
+        --muted: #a2b2c1;
+        --cyan: #69dfd0;
+        --blue: #83baff;
+        --violet: #c2a4ff;
+        --orange: #ffbf78;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 85% 0%, #16313c 0, transparent 36rem), var(--bg);
+        color: var(--text);
+        font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      a { color: var(--cyan); }
+      .page { width: min(1040px, calc(100% - 40px)); margin: auto; }
+      header { padding: 76px 0 46px; }
+      .eyebrow {
+        color: var(--cyan);
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+      }
+      h1 { margin: 14px 0 16px; font-size: clamp(2.7rem, 7vw, 5rem); line-height: 1.02; letter-spacing: -.055em; }
+      h2 { margin: 0 0 12px; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.025em; }
+      h3 { margin: 0 0 8px; font-size: 1rem; }
+      p { margin: 0; }
+      .intro, .lead { max-width: 760px; color: var(--muted); }
+      .intro { font-size: 1.15rem; }
+      .section { padding: 30px 0 48px; }
+      .lead { margin-bottom: 22px; }
+
+      .architecture {
+        display: grid;
+        grid-template-columns: 1fr 46px 1.3fr 46px 1fr;
+        align-items: center;
+        gap: 10px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(150deg, #14212b, #101720);
+      }
+      .box {
+        min-height: 126px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 18px;
+        border: 1px solid #344857;
+        border-radius: 12px;
+        background: var(--panel);
+      }
+      .box strong { margin-bottom: 6px; font-size: 1rem; }
+      .box span { color: var(--muted); font-size: .88rem; }
+      .web { border-color: #316a68; }
+      .device { border-color: #35577b; }
+      .gpu { border-color: #654e83; }
+      .arrow { color: var(--cyan); text-align: center; font-size: 1.8rem; }
+      .device-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 13px; }
+      .device-parts span {
+        padding: 6px 4px;
+        border-radius: 6px;
+        background: #1d2b38;
+        color: #c7d5e0;
+        text-align: center;
+        font-size: .72rem;
+      }
+      .backend-diagram {
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(150deg, #14212b, #101720);
+        text-align: center;
+      }
+      .backend-node {
+        width: min(100%, 440px);
+        margin: auto;
+        padding: 17px 20px;
+        border: 1px solid #316a68;
+        border-radius: 11px;
+        background: #132722;
+      }
+      .backend-node strong, .backend-option strong { display: block; }
+      .backend-node span, .backend-option span { color: var(--muted); font-size: .85rem; }
+      .backend-node.runtime { border-color: #35577b; background: #152233; }
+      .backend-arrow { height: 37px; color: var(--cyan); font-size: 1.55rem; line-height: 37px; }
+      .backend-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .backend-option { padding: 17px 12px; border: 1px solid #4c446d; border-radius: 10px; background: #1a1b2a; }
+      .backend-caption { max-width: 760px; margin: 16px auto 0; color: var(--muted); font-size: .9rem; }
+
+      .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: step; }
+      .step {
+        min-height: 190px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: linear-gradient(155deg, var(--panel-light), var(--panel));
+        counter-increment: step;
+      }
+      .step::before {
+        content: "0" counter(step);
+        display: block;
+        margin-bottom: 14px;
+        color: var(--cyan);
+        font-size: .75rem;
+        font-weight: 750;
+        letter-spacing: .13em;
+      }
+      .step:nth-child(2)::before { color: var(--blue); }
+      .step:nth-child(3)::before { color: var(--violet); }
+      .step:nth-child(4)::before { color: var(--orange); }
+      .step p, .card p { color: var(--muted); font-size: .92rem; }
+      .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .card { padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+      .tag { display: inline-block; margin-bottom: 12px; color: var(--cyan); font-size: .72rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+      .callout {
+        margin-top: 20px;
+        padding: 19px 22px;
+        border-left: 3px solid var(--orange);
+        border-radius: 0 12px 12px 0;
+        background: #211b14;
+        color: #e7d8c6;
+      }
+      .callout strong { color: var(--text); }
+      .resources { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+      .doc-nav { display: flex; justify-content: flex-end; padding: 22px 0 30px; border-top: 1px solid var(--line); }
+      footer { padding: 23px 0 42px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
+
+      @media (max-width: 760px) {
+        .architecture { grid-template-columns: 1fr; }
+        .arrow { transform: rotate(90deg); line-height: 1; }
+        .box { min-height: auto; }
+        .steps { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 540px) {
+        .page { width: min(100% - 28px, 1040px); }
+        header { padding-top: 52px; }
+        .steps, .columns { grid-template-columns: 1fr; }
+        .step { min-height: 0; }
+        .backend-diagram { padding: 16px; }
+        .backend-options { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <div class="eyebrow">A GPU API for the web</div>
+        <h1>Meet WebGPU</h1>
+        <p class="intro">
+          WebGPU is a programming interface for using the GPU from web applications.
+          It supports both drawing images and general parallel computation, with
+          explicit objects for resources, shaders, pipelines, and submitted work.
+        </p>
+      </header>
+
+      <section class="section" aria-labelledby="model-title">
+        <h2 id="model-title">The basic model</h2>
+        <p class="lead">
+          In a browser, JavaScript asks for access, creates GPU resources and pipelines,
+          then records commands for the GPU. WebGPU validates how those objects are
+          used and provides a consistent API across different graphics systems.
+        </p>
+        <div class="architecture" role="img" aria-label="Web application uses the WebGPU API to request a logical device, which submits work to the system GPU">
+          <div class="box web">
+            <strong>Web application</strong>
+            <span>JavaScript · WGSL shaders · scene or compute data</span>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="box device">
+            <strong>WebGPU device</strong>
+            <span>A logical connection to GPU functionality</span>
+            <div class="device-parts"><span>resources</span><span>pipelines</span><span>queue</span></div>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="box gpu">
+            <strong>System GPU</strong>
+            <span>Processes commands through the platform’s graphics stack</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="backend-title">
+        <h2 id="backend-title">One API, different GPU backends</h2>
+        <p class="lead">
+          WebGPU gives the application a common interface. An implementation such
+          as Dawn translates that work to a native graphics API supported by the
+          runtime and system.
+        </p>
+        <div class="backend-diagram" role="img" aria-label="A WebGPU application uses a WebGPU implementation, which can translate work to Direct3D 12, Metal, or Vulkan backends">
+          <div class="backend-node">
+            <strong>Application uses WebGPU</strong>
+            <span>One API for graphics and compute</span>
+          </div>
+          <div class="backend-arrow" aria-hidden="true">↓</div>
+          <div class="backend-node runtime">
+            <strong>WebGPU implementation</strong>
+            <span>Validation · resource management · translation</span>
+          </div>
+          <div class="backend-arrow" aria-hidden="true">↓</div>
+          <div class="backend-options">
+            <div class="backend-option"><strong>Direct3D 12</strong><span>Microsoft graphics API</span></div>
+            <div class="backend-option"><strong>Metal</strong><span>Apple graphics API</span></div>
+            <div class="backend-option"><strong>Vulkan</strong><span>Khronos graphics API</span></div>
+          </div>
+        </div>
+        <p class="backend-caption">
+          Which backend is used depends on the WebGPU implementation and the
+          platform. For example, <a href="https://github.com/google/dawn/blob/main/docs/dawn/overview.md">Dawn’s architecture</a>
+          describes its D3D12, Metal, and Vulkan backends.
+        </p>
+      </section>
+
+      <section class="section" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">A common WebGPU workflow</h2>
+        <p class="lead">
+          The same device and command model can drive a render pass or a compute pass.
+          For rendering, the output is often a canvas, though textures can also be used
+          as offscreen render targets.
+        </p>
+        <div class="steps">
+          <article class="step">
+            <h3>Request access</h3>
+            <p>Check for <code>navigator.gpu</code>, request an adapter, then request a device with the features and limits the application needs.</p>
+          </article>
+          <article class="step">
+            <h3>Set up work</h3>
+            <p>Create buffers and textures, write shaders in WGSL, and define a render or compute pipeline.</p>
+          </article>
+          <article class="step">
+            <h3>Encode commands</h3>
+            <p>Record a pass: choose a pipeline, bind resources, and issue draw or compute work.</p>
+          </article>
+          <article class="step">
+            <h3>Submit to the GPU</h3>
+            <p>Finish the encoder into a command buffer and submit it through the device’s queue.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="pipelines-title">
+        <h2 id="pipelines-title">Two kinds of pipeline</h2>
+        <div class="columns">
+          <article class="card">
+            <span class="tag">Graphics</span>
+            <h3>Render pipeline</h3>
+            <p>
+              Vertex processing transforms geometry. Rasterization finds the covered
+              samples, then fragment shading computes color. Render state controls
+              details such as depth testing, blending, and the output format.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag">General computation</span>
+            <h3>Compute pipeline</h3>
+            <p>
+              A compute shader runs many invocations in parallel over application
+              data. It can write results to buffers or textures for later GPU work
+              or, when needed, for the application to read back.
+            </p>
+          </article>
+        </div>
+        <aside class="callout">
+          <strong>What WebGPU is not:</strong> it is not a 3D engine or scene editor.
+          It provides the GPU interface; higher-level libraries can build cameras,
+          materials, asset loading, and scene management on top.
+        </aside>
+      </section>
+
+      <section class="section" aria-labelledby="learn-title">
+        <h2 id="learn-title">Continue learning</h2>
+        <div class="resources">
+          <a href="/render-pipeline.html">See the render pipeline diagram</a>
+          <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API">MDN WebGPU overview</a>
+          <a href="https://www.w3.org/TR/webgpu/">W3C WebGPU specification</a>
+        </div>
+        <p class="lead" style="margin-top: 18px; margin-bottom: 0; font-size: .9rem;">
+          Browser availability changes over time. The browser WebGPU API requires a
+          secure context and should be feature-detected on the browsers you plan to
+          support; see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API#browser_compatibility">MDN’s compatibility notes</a>.
+        </p>
+      </section>
+
+      <nav class="doc-nav" aria-label="Presentation navigation">
+        <a href="/render-pipeline.html">Next: Render pipeline →</a>
+      </nav>
+
+      <footer>
+        WebGPU is standardized by the W3C. The browser API commonly uses JavaScript
+        and WGSL; native implementations can expose the same WebGPU programming model
+        to native applications.
+        <p><a href="https://github.com/AndersonBillss">GitHub profile</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

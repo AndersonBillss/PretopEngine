@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A conceptual overview of Pretop Engine's asset, windowing, and rendering systems in the LoadModel demo."
+    />
+    <title>Engine Systems — LoadModel Demo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f14;
+        --panel: #111923;
+        --panel-light: #172330;
+        --line: #293949;
+        --text: #edf3f8;
+        --muted: #a2b2c1;
+        --cyan: #69dfd0;
+        --blue: #83baff;
+        --violet: #c2a4ff;
+        --orange: #ffbf78;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 85% 0%, #16313c 0, transparent 36rem),
+          var(--bg);
+        color: var(--text);
+        font:
+          16px/1.65 Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      a {
+        color: var(--cyan);
+      }
+      code {
+        color: #c5d7e8;
+        font-size: 0.9em;
+      }
+      .page {
+        width: min(1040px, calc(100% - 40px));
+        margin: auto;
+      }
+      header {
+        padding: 76px 0 46px;
+      }
+      .eyebrow {
+        color: var(--cyan);
+        font-size: 0.78rem;
+        font-weight: 750;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 14px 0 16px;
+        font-size: clamp(2.5rem, 7vw, 4.6rem);
+        line-height: 1.02;
+        letter-spacing: -0.055em;
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+      }
+      p {
+        margin: 0;
+      }
+      .intro,
+      .lead {
+        max-width: 760px;
+        color: var(--muted);
+      }
+      .intro {
+        font-size: 1.15rem;
+      }
+      .lead {
+        margin-bottom: 22px;
+      }
+      .section {
+        padding: 34px 0 44px;
+        border-top: 1px solid var(--line);
+      }
+      .system {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+        gap: 16px;
+      }
+      .card,
+      .flow {
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: linear-gradient(155deg, var(--panel-light), var(--panel));
+      }
+      .card p {
+        color: var(--muted);
+      }
+      .card p + p {
+        margin-top: 12px;
+      }
+      .tag {
+        display: inline-block;
+        margin-bottom: 12px;
+        color: var(--cyan);
+        font-size: 0.72rem;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .flow {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 9px;
+      }
+      .flow-step {
+        padding: 11px 13px;
+        border: 1px solid #344857;
+        border-radius: 9px;
+        background: #111b24;
+        color: #dce7ef;
+        font-size: 0.9rem;
+      }
+      .flow-step strong {
+        color: var(--text);
+      }
+      .flow-arrow {
+        color: var(--cyan);
+        text-align: center;
+        line-height: 1;
+      }
+      .branch-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+      .branch {
+        padding: 12px;
+        border: 1px solid #35577b;
+        border-radius: 9px;
+        background: #14202b;
+      }
+      .branch.web {
+        border-color: #316a68;
+        background: #132722;
+      }
+      .branch strong {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--text);
+        font-size: 0.88rem;
+      }
+      .branch p {
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.45;
+      }
+      .branch p + p {
+        margin-top: 7px;
+      }
+      .flow-note {
+        color: var(--muted);
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+      .example {
+        margin-top: 14px;
+        padding: 16px 19px;
+        border-left: 3px solid var(--cyan);
+        border-radius: 0 10px 10px 0;
+        background: #102128;
+        color: #c8d8df;
+      }
+      .example strong {
+        color: var(--text);
+      }
+      #windowing .tag {
+        color: var(--blue);
+      }
+      #windowing .flow-arrow {
+        color: var(--blue);
+      }
+      #rendering .tag {
+        color: var(--violet);
+      }
+      #rendering .flow-arrow {
+        color: var(--violet);
+      }
+      .doc-nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 22px 0 30px;
+        border-top: 1px solid var(--line);
+      }
+      .site-footer {
+        padding: 18px 0 38px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      @media (max-width: 720px) {
+        .page {
+          width: min(100% - 28px, 1040px);
+        }
+        header {
+          padding-top: 52px;
+        }
+        .system {
+          grid-template-columns: 1fr;
+        }
+        .flow {
+          gap: 7px;
+        }
+      }
+      @media (max-width: 420px) {
+        .branch-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <div class="eyebrow">Pretop Engine · LoadModel</div>
+        <h1>Three systems, one running demo</h1>
+        <p class="intro">
+          The <code>LoadModel</code> demo brings together asset management,
+          windowing, and rendering. Assets provide meshes and shaders, the
+          window supplies a surface and per-frame input, and the renderer turns
+          the scene into submitted GPU work.
+        </p>
+      </header>
+
+      <section class="section" id="assets" aria-labelledby="assets-title">
+        <span class="tag">01 · Content and lifetime</span>
+        <h2 id="assets-title">Asset management</h2>
+        <p class="lead">
+          The asset system takes an asset ID and a requested asset type, then
+          coordinates loading, conversion, sharing, and cleanup. Callers hold
+          typed references that can report whether the data is ready yet.
+        </p>
+        <div class="system">
+          <article class="card">
+            <h3>Load once, share while needed</h3>
+            <p>
+              The manager uses the generated asset catalog to find content and a
+              platform-specific loader to read it. A job system handles
+              asynchronous work; builders turn file bytes into useful data. For
+              a GPU mesh, the GLB data is parsed into vertices and indices, then
+              uploaded to GPU buffers during finalization.
+            </p>
+            <p>
+              Requests for the same asset ID reuse its in-progress or loaded
+              entry. Each returned reference participates in its lifetime, so
+              the shared asset is discarded after its last reference is
+              released.
+            </p>
+          </article>
+          <div
+            class="flow"
+            aria-label="Asset loading flow with native and web source paths"
+          >
+            <div class="flow-step">
+              <strong>AssetManager request</strong> · catalog lookup and shared
+              asset entry
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-step">
+              <strong>Platform loader</strong> · read bytes from the selected
+              source
+            </div>
+            <div class="branch-grid">
+              <div class="branch">
+                <strong>Native · NativeAssetLoader</strong>
+                <p>Reads the asset file through a JobSystem worker.</p>
+              </div>
+              <div class="branch web">
+                <strong>Web · WebAssetLoader</strong>
+                <p>
+                  <b>VFS:</b> reads a packaged file from the Emscripten virtual
+                  file system.
+                </p>
+                <p><b>HTTP:</b> fetches the asset into memory.</p>
+              </div>
+            </div>
+            <div class="flow-note">
+              Generated web asset metadata selects VFS or HTTP for each asset.
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-step">
+              <strong>Builder</strong> · parse GLB and create GPU mesh buffers
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-step">
+              <strong>Typed reference</strong> · pending, ready, or failed
+            </div>
+          </div>
+        </div>
+        <aside class="example">
+          <strong>In LoadModel:</strong> the demo requests the mammoth mesh and
+          the box mesh. It creates two scene objects from the same mammoth
+          reference, so they share the loaded mesh while keeping separate
+          transforms.
+        </aside>
+      </section>
+
+      <section class="section" id="windowing" aria-labelledby="windowing-title">
+        <span class="tag">02 · Platform and frame loop</span>
+        <h2 id="windowing-title">Windowing system</h2>
+        <p class="lead">
+          The window interface gives the rest of the demo a common place to get
+          a graphics surface, receive frame ticks, and read input. A factory
+          selects the implementation for the build target.
+        </p>
+        <div class="system">
+          <article class="card">
+            <h3>One interface across targets</h3>
+            <p>
+              Native builds use a GLFW window; web builds use the browser
+              canvas. Both expose an input manager, cursor control, and
+              callbacks for the frame loop and shutdown. The platform-specific
+              window creates the WebGPU surface that connects rendering to its
+              native window or canvas.
+            </p>
+            <p>
+              Each tick provides elapsed time. The demo pumps input, updates the
+              camera controller, and renders into the current surface image.
+              This keeps the scene code from needing separate keyboard or mouse
+              paths for browser and desktop builds.
+            </p>
+          </article>
+          <div
+            class="flow"
+            aria-label="Shared window interface with native and web implementations"
+          >
+            <div class="flow-step">
+              <strong>WindowFactory</strong> · choose an implementation for the
+              build target
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="branch-grid">
+              <div class="branch">
+                <strong>Native</strong>
+                <p>GlfwWindow + GlfwInputManager</p>
+                <p>GLFW events and native window surface</p>
+              </div>
+              <div class="branch web">
+                <strong>Web</strong>
+                <p>CanvasWindow + CanvasInputManager</p>
+                <p>Browser events and canvas surface</p>
+              </div>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-step">
+              <strong>Common window/input interface</strong> · pump events and
+              provide tick/input access
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-step">
+              <strong>Application frame</strong> · delta time + current surface
+              view → demo callback
+            </div>
+          </div>
+        </div>
+        <aside class="example">
+          <strong>In LoadModel:</strong> the camera controller reads W/A/S/D for
+          movement, Space and Shift for vertical motion, and mouse movement for
+          looking around. Press E to switch cursor capture.
+        </aside>
+      </section>
+
+      <section class="section" id="rendering" aria-labelledby="rendering-title">
+        <span class="tag">03 · Scene to pixels</span>
+        <h2 id="rendering-title">Rendering system</h2>
+        <p class="lead">
+          The renderer owns the scene’s GPU drawing setup. It combines a shader
+          pipeline with camera data, per-object transforms, and mesh buffers,
+          then records and submits a render pass for each ready frame.
+        </p>
+        <div class="system">
+          <article class="card">
+            <h3>Prepare, then draw each frame</h3>
+            <p>
+              On startup the renderer requests its WGSL shader asset. Once
+              ready, it creates the render pipeline, camera uniform resources,
+              and depth attachment. Objects added to the scene retain a mesh
+              reference and receive their own transform uniform data.
+            </p>
+            <p>
+              For each frame it updates camera matrices, opens a render pass on
+              the window’s current surface image, binds the pipeline and camera
+              data, and visits scene objects. Ready meshes bind vertex/index
+              buffers and object data, then issue indexed draws; the finished
+              command buffer is submitted to the GPU queue.
+            </p>
+          </article>
+          <div class="flow" aria-label="Renderer setup and draw flow">
+            <div class="flow-step">
+              <strong>Shader asset</strong> · wait until ready
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-step">
+              <strong>Pipeline + resources</strong> · camera and depth state
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-step">
+              <strong>Render pass</strong> · bind ready meshes and object
+              transforms
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-step">
+              <strong>Indexed draws</strong> · finish commands and submit to
+              queue
+            </div>
+          </div>
+        </div>
+        <aside class="example">
+          <strong>In LoadModel:</strong> the demo adds three objects: two
+          mammoths and one box. One mammoth rotates over time; the camera moves
+          from input; each frame the renderer draws the ready objects to the
+          window surface.
+        </aside>
+      </section>
+
+      <nav class="doc-nav" aria-label="Presentation navigation">
+        <a href="/render-pipeline.html">← Previous: Render pipeline</a>
+        <a href="/pretop_engine.html">Next: Pretop Engine →</a>
+      </nav>
+      <footer class="site-footer">
+        <a href="https://github.com/AndersonBillss">GitHub profile</a>
+      </footer>
+    </main>
+  </body>
+</html>
