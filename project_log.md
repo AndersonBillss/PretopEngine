@@ -21,4 +21,4 @@
 | 12/6/2026  | Fix errors loading box GLB model                                                   | .5          |  
 | 12/7/2026  | Class presentations                                                                | 1.75        |  
 | 12/9/2026  | Class presentations                                                                | 1.75        |  
-| Total      |                                                                                    | 30.5        |  
+| Total      |                                                                                    | 29.5        |  
