@@ -76,15 +76,15 @@ namespace Pretop::Demos::Pbr
             Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb"));
         auto cubeModel = state->Assets->LoadGpuMesh(
             Pretop::Utils::GetAssetId("models/Box.glb"));
-        state->Model1Handle = state->Renderer->AddObject(mammothModel);
-        state->Model2Handle = state->Renderer->AddObject(mammothModel);
-        state->Model3Handle = state->Renderer->AddObject(cubeModel);
-        state->Renderer->SetObject(
+        state->Model1Handle = state->Renderer->AddPbrObject(mammothModel);
+        state->Model2Handle = state->Renderer->AddPbrObject(mammothModel);
+        state->Model3Handle = state->Renderer->AddPbrObject(cubeModel);
+        state->Renderer->SetPbrObject(
             state->Model2Handle,
             Vec3{1, 1, 0},
             Euler{90.0f * (float)Deg2Rad, 0, 0},
             0.2f);
-        state->Renderer->SetObject(
+        state->Renderer->SetPbrObject(
             state->Model3Handle,
             Vec3{2, 0, 0},
             Euler{90.0f * (float)Deg2Rad, 0, 0},
@@ -106,7 +106,7 @@ namespace Pretop::Demos::Pbr
                 state->Controller->Process(dt);
                 state->Seconds += dt;
 
-                state->Renderer->SetObject(
+                state->Renderer->SetPbrObject(
                     state->Model1Handle,
                     Vec3{-1, -1, 0},
                     Euler{90.0f * (float)Deg2Rad, state->Seconds, 0},
