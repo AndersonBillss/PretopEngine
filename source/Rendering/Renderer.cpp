@@ -19,6 +19,7 @@ namespace Pretop::Rendering
         this->_ctx = ctx;
         this->_windowFormat = windowFormat;
         this->_plainObjectState.ShaderRef = assetManager->LoadShaderModule(Pretop::Utils::GetAssetId("shaders/shader.wgsl"));
+        this->_pbrState.ShaderRef = assetManager->LoadShaderModule(Pretop::Utils::GetAssetId("shaders/pbr.wgsl"));
         this->_shadersLoaded = false;
 
         WGPUTextureDescriptor depthTextureDesc = {
@@ -81,6 +82,7 @@ namespace Pretop::Rendering
             sizeof(CameraUniforms));
 
         this->_plainObjectState.ObjectBindGroupLayout = this->_createObjectBindGroupLayout();
+        this->_pbrState.ObjectBindGroupLayout = this->_createPbrBindGroupLayout();
     }
 
     Core::Handle Renderer::AddObject(Pretop::Asset::Reference<GpuMesh> object)
@@ -117,10 +119,57 @@ namespace Pretop::Rendering
         return this->_objects.Add(data);
     }
 
+    Core::Handle Renderer::AddPbrObject(Pretop::Asset::Reference<GpuMesh> object)
+    {
+        WGPUBufferDescriptor objectBufferDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
+        objectBufferDesc.label = wgpuStr("Pbr Uniform Buffer");
+        objectBufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform;
+        objectBufferDesc.size = sizeof(PbrObjectUniforms);
+        objectBufferDesc.mappedAtCreation = false;
+        WGPUBuffer uniforms = wgpuDeviceCreateBuffer(this->_ctx.Device, &objectBufferDesc);
+
+        PbrObjectUniforms initialUniforms;
+        initialUniforms.ModelMatrix = Math::Mat4x4::Identity();
+
+        WGPUBindGroupEntry objectBindings = WGPU_BIND_GROUP_ENTRY_INIT;
+        objectBindings.binding = 0;
+        objectBindings.buffer = uniforms;
+        objectBindings.size = sizeof(PbrObjectUniforms);
+
+        WGPUBindGroupDescriptor objectbindGroupDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+        objectbindGroupDesc.nextInChain = nullptr;
+        objectbindGroupDesc.label = wgpuStr("Object Bind Group");
+        objectbindGroupDesc.layout = this->_plainObjectState.ObjectBindGroupLayout;
+        objectbindGroupDesc.entryCount = 1;
+        objectbindGroupDesc.entries = &objectBindings;
+        WGPUBindGroup objectBindGroup = wgpuDeviceCreateBindGroup(_ctx.Device, &objectbindGroupDesc);
+
+        ObjectData data = {
+            /* .Mesh= */ object,
+            /* .Uniforms= */ uniforms,
+            /* .UniformBuffer= */ initialUniforms,
+            /* .UniformsDirty= */ true,
+            /* .BindGroup= */ objectBindGroup,
+        };
+        return this->_objects.Add(data);
+    }
+
     void Renderer::SetObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale)
     {
         auto *data = this->_objects[objectHandle];
+        data->Uniforms.emplace<PlainObjectUniforms>(_createObjectUniforms(position, rotation, scale));
+        data->UniformsDirty = true;
+    }
+
+    void Renderer::SetPbrObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale)
+    {
+        auto *data = this->_objects[objectHandle];
         data->Uniforms = _createObjectUniforms(position, rotation, scale);
+        Math::Mat4x4 transformMat = Math::Mat4x4::Transform(position.X, position.Y, position.Z);
+        Math::Mat4x4 rotateMat = rotation.ToMatrix();
+        Math::Mat4x4 scaleMat = Math::Mat4x4::Scale(scale);
+        std::get<PbrObjectUniforms>(data->Uniforms).ModelMatrix = transformMat * rotateMat * scaleMat;
+
         data->UniformsDirty = true;
     }
 
@@ -175,7 +224,6 @@ namespace Pretop::Rendering
         };
         WGPURenderPassEncoder renderPass = wgpuCommandEncoderBeginRenderPass(encoder, &renderPassDescriptor);
 
-        wgpuRenderPassEncoderSetPipeline(renderPass, this->_plainObjectState.Pipeline);
         wgpuRenderPassEncoderSetBindGroup(renderPass, 0, this->_cameraBindGroup, 0, nullptr);
         for (const auto &objectHandle : this->_objects)
         {
@@ -183,26 +231,58 @@ namespace Pretop::Rendering
             GpuMesh *objectMesh = nullptr;
             if (objectData->Mesh.GetData(&objectMesh) == Pretop::Asset::AssetResult::Success)
             {
-                if (objectData->UniformsDirty)
+                if (std::holds_alternative<PlainObjectUniforms>(objectData->Uniforms))
                 {
-                    wgpuQueueWriteBuffer(
-                        this->_ctx.Queue,
-                        objectData->UniformBuffer,
-                        0,
-                        &objectData->Uniforms,
-                        sizeof(PlainObjectUniforms));
-                    objectData->UniformsDirty = false;
+                    PlainObjectUniforms plainObjectUniforms = std::get<PlainObjectUniforms>(objectData->Uniforms);
+
+                    if (objectData->UniformsDirty)
+                    {
+                        wgpuRenderPassEncoderSetPipeline(renderPass, this->_plainObjectState.Pipeline);
+                        wgpuQueueWriteBuffer(
+                            this->_ctx.Queue,
+                            objectData->UniformBuffer,
+                            0,
+                            &plainObjectUniforms,
+                            sizeof(PlainObjectUniforms));
+                        objectData->UniformsDirty = false;
+                    }
+
+                    wgpuRenderPassEncoderSetVertexBuffer(
+                        renderPass, 0, objectMesh->VertexBuffer, 0, wgpuBufferGetSize(objectMesh->VertexBuffer));
+                    wgpuRenderPassEncoderSetIndexBuffer(
+                        renderPass, objectMesh->IndexBuffer, objectMesh->IndexFormat, 0, wgpuBufferGetSize(objectMesh->IndexBuffer));
+                    wgpuRenderPassEncoderSetBindGroup(renderPass, 1, objectData->BindGroup, 0, nullptr);
+
+                    int indexSize = objectMesh->IndexFormat == WGPUIndexFormat_Uint16 ? sizeof(uint16_t) : sizeof(uint32_t);
+                    wgpuRenderPassEncoderDrawIndexed(
+                        renderPass, wgpuBufferGetSize(objectMesh->IndexBuffer) / indexSize, 1, 0, 0, 0);
                 }
+                else if (std::holds_alternative<PbrObjectUniforms>(objectData->Uniforms))
+                {
+                    wgpuRenderPassEncoderSetPipeline(renderPass, this->_pbrState.Pipeline);
+                    PbrObjectUniforms pbrUniforms = std::get<PbrObjectUniforms>(objectData->Uniforms);
 
-                wgpuRenderPassEncoderSetVertexBuffer(
-                    renderPass, 0, objectMesh->VertexBuffer, 0, wgpuBufferGetSize(objectMesh->VertexBuffer));
-                wgpuRenderPassEncoderSetIndexBuffer(
-                    renderPass, objectMesh->IndexBuffer, objectMesh->IndexFormat, 0, wgpuBufferGetSize(objectMesh->IndexBuffer));
-                wgpuRenderPassEncoderSetBindGroup(renderPass, 1, objectData->BindGroup, 0, nullptr);
+                    if (objectData->UniformsDirty)
+                    {
+                        wgpuQueueWriteBuffer(
+                            this->_ctx.Queue,
+                            objectData->UniformBuffer,
+                            0,
+                            &pbrUniforms,
+                            sizeof(pbrUniforms));
+                        objectData->UniformsDirty = false;
+                    }
 
-                int indexSize = objectMesh->IndexFormat == WGPUIndexFormat_Uint16 ? sizeof(uint16_t) : sizeof(uint32_t);
-                wgpuRenderPassEncoderDrawIndexed(
-                    renderPass, wgpuBufferGetSize(objectMesh->IndexBuffer) / indexSize, 1, 0, 0, 0);
+                    wgpuRenderPassEncoderSetVertexBuffer(
+                        renderPass, 0, objectMesh->VertexBuffer, 0, wgpuBufferGetSize(objectMesh->VertexBuffer));
+                    wgpuRenderPassEncoderSetIndexBuffer(
+                        renderPass, objectMesh->IndexBuffer, objectMesh->IndexFormat, 0, wgpuBufferGetSize(objectMesh->IndexBuffer));
+                    wgpuRenderPassEncoderSetBindGroup(renderPass, 1, objectData->BindGroup, 0, nullptr);
+
+                    int indexSize = objectMesh->IndexFormat == WGPUIndexFormat_Uint16 ? sizeof(uint16_t) : sizeof(uint32_t);
+                    wgpuRenderPassEncoderDrawIndexed(
+                        renderPass, wgpuBufferGetSize(objectMesh->IndexBuffer) / indexSize, 1, 0, 0, 0);
+                }
             }
         }
 
@@ -339,6 +419,104 @@ namespace Pretop::Rendering
         this->_plainObjectState.Pipeline = wgpuDeviceCreateRenderPipeline(this->_ctx.Device, &pipelineDesc);
     }
 
+    void Renderer::_initializePbrRenderPipeline(WGPUShaderModule shaderModule)
+    {
+        WGPUBindGroupLayout bindGroupLayouts[2] = {this->_cameraBindGroupLayout, this->_pbrState.ObjectBindGroupLayout};
+
+        WGPUPipelineLayoutDescriptor pipelineLayoutDesc = {
+            /*.nextInChain=*/nullptr,
+            /*.label=*/wgpuStr("PBR pipeline layout"),
+            /*.bindGroupLayoutCount=*/2,
+            /*.bindGroupLayouts=*/bindGroupLayouts,
+            /*.immediateSize=*/0};
+
+        WGPUPipelineLayout pipelineLayout = wgpuDeviceCreatePipelineLayout(this->_ctx.Device, &pipelineLayoutDesc);
+
+        WGPUVertexAttribute vertexAttributes[2];
+        vertexAttributes[0] = {
+            /*.nextInChain=*/nullptr,
+            /*.format=*/WGPUVertexFormat_Float32x3,
+            /*.offset=*/0,
+            /*.shaderLocation=*/0,
+        };
+        vertexAttributes[1] = {
+            /*.nextInChain=*/nullptr,
+            /*.format=*/WGPUVertexFormat_Float32x3,
+            /*.offset=*/sizeof(float) * 3,
+            /*.shaderLocation=*/1,
+        };
+        WGPUVertexBufferLayout vertexBufferLayout = {
+            /*.nextInChain=*/nullptr,
+            /*.stepMode=*/WGPUVertexStepMode_Vertex,
+            /*.arrayStride=*/sizeof(float) * 6,
+            /*.attributeCount=*/2,
+            /*.attributes=*/vertexAttributes,
+        };
+
+        WGPUColorTargetState colorTargetState = {
+            /*.nextInChain=*/nullptr,
+            /*.format=*/this->_windowFormat,
+            /*.blend=*/nullptr,
+            /*.writeMask=*/WGPUColorWriteMask_All,
+        };
+
+        WGPUFragmentState fragmentState = {
+            /*.nextInChain=*/nullptr,
+            /*.module=*/shaderModule,
+            /*.entryPoint=*/wgpuStr("fs_main"),
+            /*.constantCount=*/0,
+            /*.constants=*/nullptr,
+            /*.targetCount=*/1,
+            /*.targets=*/&colorTargetState,
+        };
+
+        WGPUDepthStencilState depthStencilState = {
+            /*.nextInChain=*/nullptr,
+            /*.format=*/this->_depthTextureFormat,
+            /*.depthWriteEnabled=*/WGPUOptionalBool_True,
+            /*.depthCompare=*/WGPUCompareFunction_Less,
+            /*.stencilFront=*/WGPU_STENCIL_FACE_STATE_INIT,
+            /*.stencilBack=*/WGPU_STENCIL_FACE_STATE_INIT,
+            /*.stencilReadMask=*/0xFFFFFFFF,
+            /*.stencilWriteMask=*/0xFFFFFFFF,
+            /*.depthBias=*/0,
+            /*.depthBiasSlopeScale=*/0.f,
+            /*.depthBiasClamp=*/0.f,
+        };
+
+        WGPURenderPipelineDescriptor pipelineDesc = {
+            /*.nextInChain=*/nullptr,
+            /*.label=*/wgpuStr("PBR pipeline"),
+            /*.layout=*/pipelineLayout,
+            /*.vertex=*/{
+                /*.nextInChain=*/nullptr,
+                /*.module=*/shaderModule,
+                /*.entryPoint=*/wgpuStr("vs_main"),
+                /*.constantCount=*/0,
+                /*.constants=*/nullptr,
+                /*.bufferCount=*/1,
+                /*.buffers=*/&vertexBufferLayout,
+            },
+            /*.primitive=*/{
+                /*.nextInChain=*/nullptr,
+                /*.topology=*/WGPUPrimitiveTopology_TriangleList,
+                /*.stripIndexFormat=*/WGPUIndexFormat_Undefined,
+                /*.frontFace=*/WGPUFrontFace_CCW,
+                /*.cullMode=*/WGPUCullMode_Back,
+                /*.unclippedDepth=*/false,
+            },
+            /*.depthStencil=*/&depthStencilState,
+            /*.multisample=*/{
+                /*.nextInChain=*/nullptr,
+                /*.count=*/1,
+                /*.mask=*/0xFFFFFFFF,
+                /*.alphaToCoverageEnabled=*/false,
+            },
+            /*.fragment=*/&fragmentState,
+        };
+        this->_plainObjectState.Pipeline = wgpuDeviceCreateRenderPipeline(this->_ctx.Device, &pipelineDesc);
+    }
+
     WGPUBindGroupLayout Renderer::_createCameraBindGroupLayout()
     {
         WGPUBindGroupLayoutEntry bindingLayoutEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
@@ -369,6 +547,24 @@ namespace Pretop::Rendering
         WGPUBindGroupLayoutDescriptor bindGroupLayoutDesc{};
         bindGroupLayoutDesc.nextInChain = nullptr;
         bindGroupLayoutDesc.label = wgpuStr("Object Bind Group Layout");
+        bindGroupLayoutDesc.entryCount = 1;
+        bindGroupLayoutDesc.entries = &bindingLayoutEntry;
+
+        return wgpuDeviceCreateBindGroupLayout(this->_ctx.Device, &bindGroupLayoutDesc);
+    }
+
+    WGPUBindGroupLayout Renderer::_createPbrBindGroupLayout()
+    {
+        WGPUBindGroupLayoutEntry bindingLayoutEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
+        bindingLayoutEntry.binding = 0;
+        bindingLayoutEntry.buffer.type = WGPUBufferBindingType_Uniform;
+        bindingLayoutEntry.buffer.minBindingSize = sizeof(PbrObjectUniforms);
+        bindingLayoutEntry.buffer.hasDynamicOffset = false;
+        bindingLayoutEntry.visibility = WGPUShaderStage_Vertex;
+
+        WGPUBindGroupLayoutDescriptor bindGroupLayoutDesc{};
+        bindGroupLayoutDesc.nextInChain = nullptr;
+        bindGroupLayoutDesc.label = wgpuStr("PBR Bind Group Layout");
         bindGroupLayoutDesc.entryCount = 1;
         bindGroupLayoutDesc.entries = &bindingLayoutEntry;
 

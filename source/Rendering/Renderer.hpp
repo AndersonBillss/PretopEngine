@@ -13,21 +13,40 @@ namespace Pretop::Rendering
     public:
         Renderer(Pretop::Asset::AssetManager *assetManager, Core::GraphicsContext ctx, WGPUTextureFormat windowFormat);
         Core::Handle AddObject(Pretop::Asset::Reference<GpuMesh> object);
+        Core::Handle AddPbrObject(Pretop::Asset::Reference<GpuMesh> object);
         void SetObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale);
+        void SetPbrObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale);
         void Render(WGPUTextureView windowView, Camera &cam);
         bool PollReady();
 
     private:
         void _initializePlainObjectRenderPipeline(WGPUShaderModule shaderModule);
+        void _initializePbrRenderPipeline(WGPUShaderModule shaderModule);
 
         WGPUBindGroupLayout _createCameraBindGroupLayout();
         WGPUBindGroupLayout _createObjectBindGroupLayout();
+        WGPUBindGroupLayout _createPbrBindGroupLayout();
 
         struct CameraUniforms
         {
             Math::Mat4x4 ProjectionMatrix;
             Math::Mat4x4 ViewMatrix;
         };
+
+        struct PbrObjectUniforms
+        {
+            Pretop::Math::Mat4x4 ModelMatrix;
+        };
+
+        struct PbrState
+        {
+            PbrObjectUniforms ObjectUniforms;
+            Asset::Reference<RHI::Shader> ShaderRef;
+            WGPUBindGroupLayout ObjectBindGroupLayout;
+            WGPURenderPipeline Pipeline;
+        };
+
+        PbrState _pbrState;
 
         struct PlainObjectUniforms
         {
@@ -43,14 +62,14 @@ namespace Pretop::Rendering
         {
             Asset::Reference<GpuMesh> Mesh;
             WGPUBuffer UniformBuffer;
-            PlainObjectUniforms Uniforms;
+            std::variant<PlainObjectUniforms, PbrObjectUniforms> Uniforms;
             bool UniformsDirty = false;
             WGPUBindGroup BindGroup;
         };
 
         struct PlainObjectState
         {
-            PlainObjectUniforms ObjectUniforms;
+            PbrObjectUniforms ObjectUniforms;
             Asset::Reference<RHI::Shader> ShaderRef;
             WGPUBindGroupLayout ObjectBindGroupLayout;
             WGPURenderPipeline Pipeline;

@@ -20,6 +20,7 @@ set(PRETOP_ENGINE_SOURCES
   source/Core/JobSystem.cpp
   source/Demos/LoadModel.cpp
   source/Demos/LoadTexture.cpp
+  source/Demos/Pbr.cpp
   source/Demos/Texture.cpp
   source/Gen/AssetMetadata.cpp
   source/Math/CeilToBufferOffset.cpp

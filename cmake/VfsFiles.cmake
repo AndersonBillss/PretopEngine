@@ -6,6 +6,7 @@ set(WEB_ASSET_PATH_PREFIX
   assets
 )
 set(VFS_FILES
+  shaders/pbr.wgsl
   shaders/shader.wgsl
   shaders/textureDemoShader.wgsl
 )
