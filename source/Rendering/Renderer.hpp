@@ -29,7 +29,7 @@ namespace Pretop::Rendering
             Math::Mat4x4 ViewMatrix;
         };
 
-        struct ObjectUniforms
+        struct PlainObjectUniforms
         {
             Math::Mat4x4 ModelMatrix;
             float Color;
@@ -37,29 +37,36 @@ namespace Pretop::Rendering
             float Pad[2];
         };
 
-        ObjectUniforms _createObjectUniforms(Math::Vec3 position, Math::Euler rotation, float scale);
+        PlainObjectUniforms _createObjectUniforms(Math::Vec3 position, Math::Euler rotation, float scale);
 
         struct ObjectData
         {
             Asset::Reference<GpuMesh> Mesh;
             WGPUBuffer UniformBuffer;
-            ObjectUniforms Uniforms;
+            PlainObjectUniforms Uniforms;
             bool UniformsDirty = false;
             WGPUBindGroup BindGroup;
         };
 
+        struct PlainObjectState
+        {
+            PlainObjectUniforms ObjectUniforms;
+            Asset::Reference<RHI::Shader> ShaderRef;
+            WGPUBindGroupLayout ObjectBindGroupLayout;
+            WGPURenderPipeline Pipeline;
+        };
+
+        PlainObjectState _plainObjectState;
+
         CameraUniforms _cameraUniforms;
-        ObjectUniforms _objectUniforms;
-        Core::GraphicsContext _ctx;
-        Asset::Reference<RHI::Shader> _shaderRef;
-        WGPUTextureView _windowView;
-        WGPURenderPassDepthStencilAttachment _depthStencilAttachment;
         WGPUBindGroup _cameraBindGroup;
-        WGPUBindGroupLayout _objectBindGroupLayout;
+        Core::GraphicsContext _ctx;
+        WGPURenderPassDepthStencilAttachment _depthStencilAttachment;
+        WGPUTextureView _windowView;
         WGPUBuffer _cameraUniformBuffer;
-        WGPURenderPipeline _pipeline;
         WGPUTextureFormat _windowFormat;
+
         Core::RecordTable<ObjectData> _objects;
-        bool _shaderLoaded;
+        bool _shadersLoaded;
     };
 }

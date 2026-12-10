@@ -18,9 +18,9 @@ namespace Pretop::Rendering
     {
         this->_ctx = ctx;
         this->_windowFormat = windowFormat;
-        this->_shaderRef = assetManager->LoadShaderModule(Pretop::Utils::GetAssetId("shaders/shader.wgsl"));
-        this->_shaderLoaded = false;
-        this->_objectBindGroupLayout = this->_createObjectBindGroupLayout();
+        this->_plainObjectState.ShaderRef = assetManager->LoadShaderModule(Pretop::Utils::GetAssetId("shaders/shader.wgsl"));
+        this->_shadersLoaded = false;
+        this->_plainObjectState.ObjectBindGroupLayout = this->_createObjectBindGroupLayout();
     }
 
     Core::Handle Renderer::AddObject(Pretop::Asset::Reference<GpuMesh> object)
@@ -28,21 +28,21 @@ namespace Pretop::Rendering
         WGPUBufferDescriptor objectBufferDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
         objectBufferDesc.label = wgpuStr("Object Uniform Buffer");
         objectBufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform;
-        objectBufferDesc.size = sizeof(ObjectUniforms);
+        objectBufferDesc.size = sizeof(PlainObjectUniforms);
         objectBufferDesc.mappedAtCreation = false;
         WGPUBuffer uniforms = wgpuDeviceCreateBuffer(this->_ctx.Device, &objectBufferDesc);
 
-        ObjectUniforms initialUniforms = _createObjectUniforms(Math::Vec3{0, 0, 0}, Math::Euler{0, 0, 0}, 1);
+        PlainObjectUniforms initialUniforms = _createObjectUniforms(Math::Vec3{0, 0, 0}, Math::Euler{0, 0, 0}, 1);
 
         WGPUBindGroupEntry objectBindings = WGPU_BIND_GROUP_ENTRY_INIT;
         objectBindings.binding = 0;
         objectBindings.buffer = uniforms;
-        objectBindings.size = sizeof(ObjectUniforms);
+        objectBindings.size = sizeof(PlainObjectUniforms);
 
         WGPUBindGroupDescriptor objectbindGroupDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
         objectbindGroupDesc.nextInChain = nullptr;
         objectbindGroupDesc.label = wgpuStr("Object Bind Group");
-        objectbindGroupDesc.layout = this->_objectBindGroupLayout;
+        objectbindGroupDesc.layout = this->_plainObjectState.ObjectBindGroupLayout;
         objectbindGroupDesc.entryCount = 1;
         objectbindGroupDesc.entries = &objectBindings;
         WGPUBindGroup objectBindGroup = wgpuDeviceCreateBindGroup(_ctx.Device, &objectbindGroupDesc);
@@ -101,7 +101,7 @@ namespace Pretop::Rendering
         };
         WGPURenderPassEncoder renderPass = wgpuCommandEncoderBeginRenderPass(encoder, &renderPassDescriptor);
 
-        wgpuRenderPassEncoderSetPipeline(renderPass, this->_pipeline);
+        wgpuRenderPassEncoderSetPipeline(renderPass, this->_plainObjectState.Pipeline);
         wgpuRenderPassEncoderSetBindGroup(renderPass, 0, this->_cameraBindGroup, 0, nullptr);
         for (const auto &objectHandle : this->_objects)
         {
@@ -116,7 +116,7 @@ namespace Pretop::Rendering
                         objectData->UniformBuffer,
                         0,
                         &objectData->Uniforms,
-                        sizeof(ObjectUniforms));
+                        sizeof(PlainObjectUniforms));
                     objectData->UniformsDirty = false;
                 }
 
@@ -148,22 +148,22 @@ namespace Pretop::Rendering
 
     bool Renderer::PollReady()
     {
-        if (this->_shaderLoaded == true)
+        if (this->_shadersLoaded == true)
         {
             return true;
         }
         Pretop::RHI::Shader *shader;
-        auto result = this->_shaderRef.GetData(&shader);
+        auto result = this->_plainObjectState.ShaderRef.GetData(&shader);
         if (result != Asset::AssetResult::Success)
         {
             if (result != Asset::AssetResult::NotReady)
             {
-                std::cout << this->_shaderRef.GetError() << std::endl;
+                std::cout << this->_plainObjectState.ShaderRef.GetError() << std::endl;
             }
             return false;
         }
         this->_afterShadersLoadedStep(shader->WgpuShader);
-        this->_shaderLoaded = true;
+        this->_shadersLoaded = true;
         return true;
     }
 
@@ -191,7 +191,7 @@ namespace Pretop::Rendering
         };
 
         WGPUBindGroupLayout cameraBindGroupLayout = this->_createCameraBindGroupLayout();
-        WGPUBindGroupLayout bindGroupLayouts[2] = {cameraBindGroupLayout, _objectBindGroupLayout};
+        WGPUBindGroupLayout bindGroupLayouts[2] = {cameraBindGroupLayout, this->_plainObjectState.ObjectBindGroupLayout};
 
         WGPUBufferDescriptor cameraBufferDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
         cameraBufferDesc.label = wgpuStr("Camera Uniform Buffer");
@@ -333,7 +333,7 @@ namespace Pretop::Rendering
             },
             /*.fragment=*/&fragmentState,
         };
-        this->_pipeline = wgpuDeviceCreateRenderPipeline(this->_ctx.Device, &pipelineDesc);
+        this->_plainObjectState.Pipeline = wgpuDeviceCreateRenderPipeline(this->_ctx.Device, &pipelineDesc);
     }
 
     WGPUBindGroupLayout Renderer::_createCameraBindGroupLayout()
@@ -359,7 +359,7 @@ namespace Pretop::Rendering
         WGPUBindGroupLayoutEntry bindingLayoutEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
         bindingLayoutEntry.binding = 0;
         bindingLayoutEntry.buffer.type = WGPUBufferBindingType_Uniform;
-        bindingLayoutEntry.buffer.minBindingSize = sizeof(ObjectUniforms);
+        bindingLayoutEntry.buffer.minBindingSize = sizeof(PlainObjectUniforms);
         bindingLayoutEntry.buffer.hasDynamicOffset = false;
         bindingLayoutEntry.visibility = WGPUShaderStage_Vertex;
 
@@ -372,12 +372,12 @@ namespace Pretop::Rendering
         return wgpuDeviceCreateBindGroupLayout(this->_ctx.Device, &bindGroupLayoutDesc);
     }
 
-    Renderer::ObjectUniforms Renderer::_createObjectUniforms(Math::Vec3 position, Math::Euler rotation, float scale)
+    Renderer::PlainObjectUniforms Renderer::_createObjectUniforms(Math::Vec3 position, Math::Euler rotation, float scale)
     {
         Math::Mat4x4 transformMat = Math::Mat4x4::Transform(position.X, position.Y, position.Z);
         Math::Mat4x4 rotateMat = rotation.ToMatrix();
         Math::Mat4x4 scaleMat = Math::Mat4x4::Scale(scale);
-        ObjectUniforms uniforms = {
+        PlainObjectUniforms uniforms = {
             /* .ModelMatrix= */ transformMat * rotateMat * scaleMat,
             /* .Color= */ 0,
             /* .Time= */ 0,
