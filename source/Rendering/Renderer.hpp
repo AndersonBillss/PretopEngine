@@ -19,7 +19,6 @@ namespace Pretop::Rendering
 
     private:
         void _initializePlainObjectRenderPipeline(WGPUShaderModule shaderModule);
-        void _initializePlainObjectUniforms(WGPUShaderModule shaderModule);
 
         WGPUBindGroupLayout _createCameraBindGroupLayout();
         WGPUBindGroupLayout _createObjectBindGroupLayout();

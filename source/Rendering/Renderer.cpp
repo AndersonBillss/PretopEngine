@@ -339,10 +339,6 @@ namespace Pretop::Rendering
         this->_plainObjectState.Pipeline = wgpuDeviceCreateRenderPipeline(this->_ctx.Device, &pipelineDesc);
     }
 
-    void Renderer::_initializePlainObjectUniforms(WGPUShaderModule shaderModule)
-    {
-    }
-
     WGPUBindGroupLayout Renderer::_createCameraBindGroupLayout()
     {
         WGPUBindGroupLayoutEntry bindingLayoutEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
