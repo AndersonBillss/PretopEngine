@@ -18,7 +18,8 @@ namespace Pretop::Rendering
         bool PollReady();
 
     private:
-        void _afterShadersLoadedStep(WGPUShaderModule shaderModule);
+        void _initializePlainObjectRenderPipeline(WGPUShaderModule shaderModule);
+        void _initializePlainObjectUniforms(WGPUShaderModule shaderModule);
 
         WGPUBindGroupLayout _createCameraBindGroupLayout();
         WGPUBindGroupLayout _createObjectBindGroupLayout();
@@ -58,13 +59,15 @@ namespace Pretop::Rendering
 
         PlainObjectState _plainObjectState;
 
+        static const WGPUTextureFormat _depthTextureFormat = WGPUTextureFormat_Depth24Plus;
         CameraUniforms _cameraUniforms;
         WGPUBindGroup _cameraBindGroup;
         Core::GraphicsContext _ctx;
-        WGPURenderPassDepthStencilAttachment _depthStencilAttachment;
+        WGPUTextureView _depthTextureView;
         WGPUTextureView _windowView;
         WGPUBuffer _cameraUniformBuffer;
         WGPUTextureFormat _windowFormat;
+        WGPUBindGroupLayout _cameraBindGroupLayout;
 
         Core::RecordTable<ObjectData> _objects;
         bool _shadersLoaded;

@@ -20,6 +20,66 @@ namespace Pretop::Rendering
         this->_windowFormat = windowFormat;
         this->_plainObjectState.ShaderRef = assetManager->LoadShaderModule(Pretop::Utils::GetAssetId("shaders/shader.wgsl"));
         this->_shadersLoaded = false;
+
+        WGPUTextureDescriptor depthTextureDesc = {
+            /*.nextInChain=*/nullptr,
+            /*.label=*/wgpuStr("Depth texture"),
+            /*.usage=*/WGPUTextureUsage_RenderAttachment,
+            /*.dimension=*/WGPUTextureDimension_2D,
+            /*.size=*/{800, 600, 1},
+            /*.format=*/this->_depthTextureFormat,
+            /*.mipLevelCount=*/1,
+            /*.sampleCount=*/1,
+            /*.viewFormatCount=*/1,
+            /*.viewFormats=*/&this->_depthTextureFormat,
+        };
+        WGPUTexture depthTexture = wgpuDeviceCreateTexture(this->_ctx.Device, &depthTextureDesc);
+
+        WGPUTextureViewDescriptor depthTextureViewDesc = {
+            /*.nextInChain=*/nullptr,
+            /*.label=*/wgpuStr("Depth texture view"),
+            /*.format=*/this->_depthTextureFormat,
+            /*.dimension=*/WGPUTextureViewDimension_2D,
+            /*.baseMipLevel=*/0,
+            /*.mipLevelCount=*/1,
+            /*.baseArrayLayer=*/0,
+            /*.arrayLayerCount=*/1,
+            /*.aspect=*/WGPUTextureAspect_DepthOnly,
+            /*.usage=*/WGPUTextureUsage_RenderAttachment,
+        };
+        this->_depthTextureView = wgpuTextureCreateView(depthTexture, &depthTextureViewDesc);
+
+        this->_cameraBindGroupLayout = this->_createCameraBindGroupLayout();
+
+        WGPUBufferDescriptor cameraBufferDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
+        cameraBufferDesc.label = wgpuStr("Camera Uniform Buffer");
+        cameraBufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform;
+        cameraBufferDesc.size = sizeof(CameraUniforms);
+        cameraBufferDesc.mappedAtCreation = false;
+        this->_cameraUniformBuffer = wgpuDeviceCreateBuffer(this->_ctx.Device, &cameraBufferDesc);
+
+        WGPUBindGroupEntry cameraBindings = WGPU_BIND_GROUP_ENTRY_INIT;
+        cameraBindings.binding = 0;
+        cameraBindings.buffer = this->_cameraUniformBuffer;
+        cameraBindings.size = sizeof(CameraUniforms);
+
+        WGPUBindGroupDescriptor cameraBindGroupDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+        cameraBindGroupDesc.nextInChain = nullptr;
+        cameraBindGroupDesc.label = wgpuStr("Camera Bind Group");
+        cameraBindGroupDesc.layout = this->_cameraBindGroupLayout;
+        cameraBindGroupDesc.entryCount = 1;
+        cameraBindGroupDesc.entries = &cameraBindings;
+        this->_cameraBindGroup = wgpuDeviceCreateBindGroup(_ctx.Device, &cameraBindGroupDesc);
+
+        this->_cameraUniforms.ProjectionMatrix = Math::Mat4x4::Identity();
+        this->_cameraUniforms.ViewMatrix = Math::Mat4x4::Identity();
+        wgpuQueueWriteBuffer(
+            this->_ctx.Queue,
+            this->_cameraUniformBuffer,
+            0,
+            &this->_cameraUniforms,
+            sizeof(CameraUniforms));
+
         this->_plainObjectState.ObjectBindGroupLayout = this->_createObjectBindGroupLayout();
     }
 
@@ -90,12 +150,26 @@ namespace Pretop::Rendering
             /*.storeOp=*/WGPUStoreOp_Store,
             /*.clearValue=*/WGPUColor{0.2, 0.2, 0.2, 1.0},
         };
+
+        WGPURenderPassDepthStencilAttachment depthStencilAttachment = {
+            /*.nextInChain=*/nullptr,
+            /*.view=*/this->_depthTextureView,
+            /*.depthLoadOp=*/WGPULoadOp_Clear,
+            /*.depthStoreOp=*/WGPUStoreOp_Store,
+            /*.depthClearValue=*/1.0f,
+            /*.depthReadOnly=*/false,
+            /*.stencilLoadOp=*/WGPULoadOp_Undefined,
+            /*.stencilStoreOp=*/WGPUStoreOp_Undefined,
+            /*.stencilClearValue=*/0,
+            /*.stencilReadOnly=*/false,
+        };
+
         WGPURenderPassDescriptor renderPassDescriptor = {
             /*.nextInChain=*/nullptr,
             /*.label=*/wgpuStr("Texture render pass"),
             /*.colorAttachmentCount=*/1,
             /*.colorAttachments=*/&renderPassColorAttachment,
-            /*.depthStencilAttachment=*/&this->_depthStencilAttachment,
+            /*.depthStencilAttachment=*/&depthStencilAttachment,
             /*.occlusionQuerySet=*/nullptr,
             /*.timestampWrites=*/nullptr,
         };
@@ -162,13 +236,24 @@ namespace Pretop::Rendering
             }
             return false;
         }
-        this->_afterShadersLoadedStep(shader->WgpuShader);
+        this->_initializePlainObjectRenderPipeline(shader->WgpuShader);
         this->_shadersLoaded = true;
         return true;
     }
 
-    void Renderer::_afterShadersLoadedStep(WGPUShaderModule shaderModule)
+    void Renderer::_initializePlainObjectRenderPipeline(WGPUShaderModule shaderModule)
     {
+        WGPUBindGroupLayout bindGroupLayouts[2] = {this->_cameraBindGroupLayout, this->_plainObjectState.ObjectBindGroupLayout};
+
+        WGPUPipelineLayoutDescriptor pipelineLayoutDesc = {
+            /*.nextInChain=*/nullptr,
+            /*.label=*/wgpuStr("Plain object pipeline layout"),
+            /*.bindGroupLayoutCount=*/2,
+            /*.bindGroupLayouts=*/bindGroupLayouts,
+            /*.immediateSize=*/0};
+
+        WGPUPipelineLayout pipelineLayout = wgpuDeviceCreatePipelineLayout(this->_ctx.Device, &pipelineLayoutDesc);
+
         WGPUVertexAttribute vertexAttributes[2];
         vertexAttributes[0] = {
             /*.nextInChain=*/nullptr,
@@ -190,51 +275,26 @@ namespace Pretop::Rendering
             /*.attributes=*/vertexAttributes,
         };
 
-        WGPUBindGroupLayout cameraBindGroupLayout = this->_createCameraBindGroupLayout();
-        WGPUBindGroupLayout bindGroupLayouts[2] = {cameraBindGroupLayout, this->_plainObjectState.ObjectBindGroupLayout};
-
-        WGPUBufferDescriptor cameraBufferDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-        cameraBufferDesc.label = wgpuStr("Camera Uniform Buffer");
-        cameraBufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform;
-        cameraBufferDesc.size = sizeof(CameraUniforms);
-        cameraBufferDesc.mappedAtCreation = false;
-        this->_cameraUniformBuffer = wgpuDeviceCreateBuffer(this->_ctx.Device, &cameraBufferDesc);
-
-        WGPUPipelineLayoutDescriptor pipelineLayoutDesc = {
+        WGPUColorTargetState colorTargetState = {
             /*.nextInChain=*/nullptr,
-            /*.label=*/wgpuStr("Pipeline layout"),
-            /*.bindGroupLayoutCount=*/2,
-            /*.bindGroupLayouts=*/bindGroupLayouts,
-            /*.immediateSize=*/0};
+            /*.format=*/this->_windowFormat,
+            /*.blend=*/nullptr,
+            /*.writeMask=*/WGPUColorWriteMask_All,
+        };
 
-        WGPUPipelineLayout pipelineLayout = wgpuDeviceCreatePipelineLayout(this->_ctx.Device, &pipelineLayoutDesc);
+        WGPUFragmentState fragmentState = {
+            /*.nextInChain=*/nullptr,
+            /*.module=*/shaderModule,
+            /*.entryPoint=*/wgpuStr("fs_main"),
+            /*.constantCount=*/0,
+            /*.constants=*/nullptr,
+            /*.targetCount=*/1,
+            /*.targets=*/&colorTargetState,
+        };
 
-        WGPUBindGroupEntry cameraBindings = WGPU_BIND_GROUP_ENTRY_INIT;
-        cameraBindings.binding = 0;
-        cameraBindings.buffer = this->_cameraUniformBuffer;
-        cameraBindings.size = sizeof(CameraUniforms);
-
-        WGPUBindGroupDescriptor cameraBindGroupDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-        cameraBindGroupDesc.nextInChain = nullptr;
-        cameraBindGroupDesc.label = wgpuStr("Camera Bind Group");
-        cameraBindGroupDesc.layout = cameraBindGroupLayout;
-        cameraBindGroupDesc.entryCount = 1;
-        cameraBindGroupDesc.entries = &cameraBindings;
-        this->_cameraBindGroup = wgpuDeviceCreateBindGroup(_ctx.Device, &cameraBindGroupDesc);
-
-        _cameraUniforms.ProjectionMatrix = Math::Mat4x4::Identity();
-        _cameraUniforms.ViewMatrix = Math::Mat4x4::Identity();
-        wgpuQueueWriteBuffer(
-            this->_ctx.Queue,
-            this->_cameraUniformBuffer,
-            0,
-            &this->_cameraUniforms,
-            sizeof(CameraUniforms));
-
-        WGPUTextureFormat depthTextureFormat = WGPUTextureFormat_Depth24Plus;
         WGPUDepthStencilState depthStencilState = {
             /*.nextInChain=*/nullptr,
-            /*.format=*/depthTextureFormat,
+            /*.format=*/this->_depthTextureFormat,
             /*.depthWriteEnabled=*/WGPUOptionalBool_True,
             /*.depthCompare=*/WGPUCompareFunction_Less,
             /*.stencilFront=*/WGPU_STENCIL_FACE_STATE_INIT,
@@ -244,63 +304,6 @@ namespace Pretop::Rendering
             /*.depthBias=*/0,
             /*.depthBiasSlopeScale=*/0.f,
             /*.depthBiasClamp=*/0.f,
-        };
-
-        WGPUTextureDescriptor depthTextureDesc = {
-            /*.nextInChain=*/nullptr,
-            /*.label=*/wgpuStr("Depth texture"),
-            /*.usage=*/WGPUTextureUsage_RenderAttachment,
-            /*.dimension=*/WGPUTextureDimension_2D,
-            /*.size=*/{800, 600, 1},
-            /*.format=*/depthTextureFormat,
-            /*.mipLevelCount=*/1,
-            /*.sampleCount=*/1,
-            /*.viewFormatCount=*/1,
-            /*.viewFormats=*/&depthTextureFormat,
-        };
-        WGPUTexture depthTexture = wgpuDeviceCreateTexture(this->_ctx.Device, &depthTextureDesc);
-
-        WGPUTextureViewDescriptor depthTextureViewDesc = {
-            /*.nextInChain=*/nullptr,
-            /*.label=*/wgpuStr("Depth texture view"),
-            /*.format=*/depthTextureFormat,
-            /*.dimension=*/WGPUTextureViewDimension_2D,
-            /*.baseMipLevel=*/0,
-            /*.mipLevelCount=*/1,
-            /*.baseArrayLayer=*/0,
-            /*.arrayLayerCount=*/1,
-            /*.aspect=*/WGPUTextureAspect_DepthOnly,
-            /*.usage=*/WGPUTextureUsage_RenderAttachment,
-        };
-        WGPUTextureView depthTextureView = wgpuTextureCreateView(depthTexture, &depthTextureViewDesc);
-
-        this->_depthStencilAttachment = {
-            /*.nextInChain=*/nullptr,
-            /*.view=*/depthTextureView,
-            /*.depthLoadOp=*/WGPULoadOp_Clear,
-            /*.depthStoreOp=*/WGPUStoreOp_Store,
-            /*.depthClearValue=*/1.0f,
-            /*.depthReadOnly=*/false,
-            /*.stencilLoadOp=*/WGPULoadOp_Undefined,
-            /*.stencilStoreOp=*/WGPUStoreOp_Undefined,
-            /*.stencilClearValue=*/0,
-            /*.stencilReadOnly=*/false,
-        };
-
-        WGPUColorTargetState colorTargetState = {
-            /*.nextInChain=*/nullptr,
-            /*.format=*/this->_windowFormat,
-            /*.blend=*/nullptr,
-            /*.writeMask=*/WGPUColorWriteMask_All,
-        };
-        WGPUFragmentState fragmentState = {
-            /*.nextInChain=*/nullptr,
-            /*.module=*/shaderModule,
-            /*.entryPoint=*/wgpuStr("fs_main"),
-            /*.constantCount=*/0,
-            /*.constants=*/nullptr,
-            /*.targetCount=*/1,
-            /*.targets=*/&colorTargetState,
         };
 
         WGPURenderPipelineDescriptor pipelineDesc = {
@@ -334,6 +337,10 @@ namespace Pretop::Rendering
             /*.fragment=*/&fragmentState,
         };
         this->_plainObjectState.Pipeline = wgpuDeviceCreateRenderPipeline(this->_ctx.Device, &pipelineDesc);
+    }
+
+    void Renderer::_initializePlainObjectUniforms(WGPUShaderModule shaderModule)
+    {
     }
 
     WGPUBindGroupLayout Renderer::_createCameraBindGroupLayout()
