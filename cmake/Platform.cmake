@@ -25,7 +25,7 @@ if(EMSCRIPTEN)
     )
 
     target_link_options(pretop_engine PRIVATE
-        "--shell-file" "../../web/shell.html"
+        "--shell-file" "../../web/shell-800x600.html"
         "--use-port=emdawnwebgpu"
         "--closure=1"
         "-sASSERTIONS=1"

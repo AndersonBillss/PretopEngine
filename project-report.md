@@ -6,6 +6,67 @@ Pretop engine is a 3D game engine built to run on both web and native builds. It
 
 ## Diagrams
 
+### Shared engine and platform-specific implementations
+
+```mermaid
+flowchart LR
+    Demo[Engine demo] --> App[Application and Renderer]
+    App --> Assets[Shared AssetManager]
+    App --> Graphics[WebGPU renderer]
+    App --> WindowFactory[WindowFactory]
+    Assets --> LoaderFactory[AssetLoaderFactory]
+
+    WindowFactory --> NativeWindow[Native window and input<br/>GLFW]
+    WindowFactory --> WebWindow[Web window and input<br/>Canvas]
+    LoaderFactory --> NativeLoader[Native file loader]
+    LoaderFactory --> WebLoader[Web fetch loader]
+
+    Graphics --> NativeBackend[Native WebGPU<br/>Dawn]
+    Graphics --> BrowserBackend[Browser WebGPU]
+```
+
+The engine shares its renderer and asset manager across targets. Factories select platform implementations for windows, input, and asset byte loading; WebGPU uses a native Dawn backend or the browser backend.
+
+### Asset loading and GPU mesh creation
+
+```mermaid
+sequenceDiagram
+    participant Demo
+    participant Manager as AssetManager
+    participant Loader as Platform AssetLoader
+    participant Builder as GpuMeshAssetBuilder
+    participant GPU as WebGPU Device
+
+    Demo->>Manager: LoadGpuMesh(assetId)
+    Manager->>Manager: Reuse cached entry or create builder
+    Manager->>Loader: ReadFile(assetId)
+    Loader->>Builder: Deliver asset bytes
+    Builder->>Builder: Parse GLB positions, normals, and indices
+    Loader-->>Manager: Complete asynchronous load
+    Manager->>Builder: FinalizeLoadStep()
+    Builder->>GPU: Create and fill vertex/index buffers
+    Manager-->>Demo: Reference becomes ready or failed
+```
+
+### Per-frame rendering flow
+
+```mermaid
+flowchart TD
+    Frame[Application frame] --> Ready{Shaders ready?}
+    Ready -->|No| Wait[Wait for asset completions]
+    Ready -->|Yes| Camera[Update camera uniforms]
+    Camera --> Encode[Create command encoder and render pass]
+    Encode --> Objects[For each ready mesh]
+    Objects --> Bind[Bind pipeline, vertex/index buffers,<br/>object and material uniforms]
+    Bind --> Draw[Draw indexed mesh]
+    Draw --> More{More meshes?}
+    More -->|Yes| Objects
+    More -->|No| Submit[Finish command buffer and submit queue]
+    Submit --> Surface[Present rendered frame]
+```
+
+The renderer uses separate object and material uniform bind groups for PBR draws. It submits the encoded render pass once all ready meshes have been issued.
+
 
 ## Demo Video
 
