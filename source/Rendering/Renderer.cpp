@@ -572,7 +572,7 @@ namespace Pretop::Rendering
         bindingLayoutEntry.buffer.type = WGPUBufferBindingType_Uniform;
         bindingLayoutEntry.buffer.minBindingSize = sizeof(CameraUniforms);
         bindingLayoutEntry.buffer.hasDynamicOffset = false;
-        bindingLayoutEntry.visibility = WGPUShaderStage_Vertex;
+        bindingLayoutEntry.visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
 
         WGPUBindGroupLayoutDescriptor bindGroupLayoutDesc{};
         bindGroupLayoutDesc.nextInChain = nullptr;

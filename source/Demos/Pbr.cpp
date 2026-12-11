@@ -80,9 +80,9 @@ namespace Pretop::Demos::Pbr
         state->Model2Handle = state->Renderer->AddPbrObject(mammothModel);
         state->Model3Handle = state->Renderer->AddPbrObject(cubeModel);
         state->Renderer->SetPbrMaterial(
-            state->Model1Handle,
+            state->Model3Handle,
             Vec4{0.75f, 1, 1, 1},
-            0,
+            0.5,
             0);
         state->Renderer->SetPbrTransform(
             state->Model2Handle,
