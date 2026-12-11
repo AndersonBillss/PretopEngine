@@ -113,7 +113,7 @@ namespace Pretop::Demos::Pbr
         state->Renderer->SetPbrMaterial(
             state->Model3Handle,
             Vec4{0.6, 0.6, 0.6, 1},
-            1.0,
+            0.5f,
             0.6f);
 
         state->Renderer->SetPbrTransform(
