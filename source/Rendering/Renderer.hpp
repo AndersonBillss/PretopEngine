@@ -100,7 +100,7 @@ namespace Pretop::Rendering
 
         PlainObjectState _plainObjectState;
 
-        static const WGPUTextureFormat _depthTextureFormat = WGPUTextureFormat_Depth24Plus;
+        const WGPUTextureFormat _depthTextureFormat = WGPUTextureFormat_Depth24Plus;
         CameraUniforms _cameraUniforms;
         WGPUBindGroup _cameraBindGroup;
         Core::GraphicsContext _ctx;
