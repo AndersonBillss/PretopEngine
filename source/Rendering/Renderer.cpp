@@ -20,7 +20,6 @@ namespace Pretop::Rendering
         this->_windowFormat = windowFormat;
         this->_plainObjectState.ShaderRef = assetManager->LoadShaderModule(Pretop::Utils::GetAssetId("shaders/shader.wgsl"));
         this->_pbrState.ShaderRef = assetManager->LoadShaderModule(Pretop::Utils::GetAssetId("shaders/pbr.wgsl"));
-        this->_shadersLoaded = false;
 
         WGPUTextureDescriptor depthTextureDesc = {
             /*.nextInChain=*/nullptr,
@@ -316,36 +315,9 @@ namespace Pretop::Rendering
 
     bool Renderer::PollReady()
     {
-        if (this->_shadersLoaded == true)
-        {
-            return true;
-        }
-        Pretop::RHI::Shader *plainshader;
-        auto plainresult = this->_plainObjectState.ShaderRef.GetData(&plainshader);
-        if (plainresult != Asset::AssetResult::Success)
-        {
-            if (plainresult != Asset::AssetResult::NotReady)
-            {
-                std::cout << this->_plainObjectState.ShaderRef.GetError() << std::endl;
-            }
-            return false;
-        }
-
-        Pretop::RHI::Shader *pbrshader;
-        auto pbrresult = this->_pbrState.ShaderRef.GetData(&pbrshader);
-        if (pbrresult != Asset::AssetResult::Success)
-        {
-            if (pbrresult != Asset::AssetResult::NotReady)
-            {
-                std::cout << this->_plainObjectState.ShaderRef.GetError() << std::endl;
-            }
-            return false;
-        }
-
-        this->_initializePlainObjectRenderPipeline(plainshader->WgpuShader);
-        this->_initializePbrRenderPipeline(pbrshader->WgpuShader);
-        this->_shadersLoaded = true;
-        return true;
+        bool pbrReady = _pollPbrShaderReady();
+        bool plainReady = _pollPlainObjectShaderReady();
+        return pbrReady && plainReady;
     }
 
     void Renderer::_initializePlainObjectRenderPipeline(WGPUShaderModule shaderModule)
@@ -596,6 +568,50 @@ namespace Pretop::Rendering
         bindGroupLayoutDesc.entries = &bindingLayoutEntry;
 
         return wgpuDeviceCreateBindGroupLayout(this->_ctx.Device, &bindGroupLayoutDesc);
+    }
+
+    bool Renderer::_pollPbrShaderReady()
+    {
+        if (this->_pbrState.ShaderLoaded)
+        {
+            return true;
+        }
+
+        Pretop::RHI::Shader *shader;
+        auto result = this->_pbrState.ShaderRef.GetData(&shader);
+        if (result != Asset::AssetResult::Success)
+        {
+            if (result != Asset::AssetResult::NotReady)
+            {
+                std::cout << this->_pbrState.ShaderRef.GetError() << std::endl;
+            }
+            return false;
+        }
+
+        this->_initializePbrRenderPipeline(shader->WgpuShader);
+        this->_pbrState.ShaderLoaded = true;
+        return true;
+    }
+
+    bool Renderer::_pollPlainObjectShaderReady()
+    {
+        if (this->_plainObjectState.ShaderLoaded)
+        {
+            return true;
+        }
+        Pretop::RHI::Shader *shader;
+        auto result = this->_plainObjectState.ShaderRef.GetData(&shader);
+        if (result != Asset::AssetResult::Success)
+        {
+            if (result != Asset::AssetResult::NotReady)
+            {
+                std::cout << this->_plainObjectState.ShaderRef.GetError() << std::endl;
+            }
+            return false;
+        }
+        this->_plainObjectState.ShaderLoaded = true;
+        this->_initializePlainObjectRenderPipeline(shader->WgpuShader);
+        return true;
     }
 
     Renderer::PlainObjectUniforms Renderer::_createObjectUniforms(Math::Vec3 position, Math::Euler rotation, float scale)

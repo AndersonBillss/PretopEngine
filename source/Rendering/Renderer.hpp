@@ -27,6 +27,9 @@ namespace Pretop::Rendering
         WGPUBindGroupLayout _createObjectBindGroupLayout();
         WGPUBindGroupLayout _createPbrBindGroupLayout();
 
+        bool _pollPbrShaderReady();
+        bool _pollPlainObjectShaderReady();
+
         struct CameraUniforms
         {
             Math::Mat4x4 ProjectionMatrix;
@@ -62,6 +65,7 @@ namespace Pretop::Rendering
             Asset::Reference<RHI::Shader> ShaderRef;
             WGPUBindGroupLayout ObjectBindGroupLayout;
             WGPURenderPipeline Pipeline;
+            bool ShaderLoaded = false;
         };
 
         PbrState _pbrState;
@@ -96,6 +100,7 @@ namespace Pretop::Rendering
             Asset::Reference<RHI::Shader> ShaderRef;
             WGPUBindGroupLayout ObjectBindGroupLayout;
             WGPURenderPipeline Pipeline;
+            bool ShaderLoaded = false;
         };
 
         PlainObjectState _plainObjectState;
@@ -111,6 +116,5 @@ namespace Pretop::Rendering
         WGPUBindGroupLayout _cameraBindGroupLayout;
 
         Core::RecordTable<ObjectData> _objects;
-        bool _shadersLoaded;
     };
 }
