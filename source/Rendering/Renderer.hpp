@@ -35,7 +35,25 @@ namespace Pretop::Rendering
 
         struct PbrObjectUniforms
         {
-            Pretop::Math::Mat4x4 ModelMatrix;
+            Math::Mat4x4 ModelMatrix;
+        };
+
+        struct PbrMaterialUniforms
+        {
+            Math::Vec4 BaseColor;
+            float Metallic;
+            float Roughness;
+            float Padding[2];
+        };
+
+        struct PbrUniformData
+        {
+            PbrObjectUniforms ObjectUniforms;
+            PbrMaterialUniforms MaterialUniforms;
+            WGPUBuffer ObjectBuffer;
+            WGPUBuffer MaterialBuffer;
+            WGPUBindGroup ObjectBindGroup;
+            WGPUBindGroup MaterialBindGroup;
         };
 
         struct PbrState
@@ -56,15 +74,20 @@ namespace Pretop::Rendering
             float Pad[2];
         };
 
+        struct PlainObjectUniformData
+        {
+            PlainObjectUniforms UniformData;
+            WGPUBuffer UniformBuffer;
+            WGPUBindGroup BindGroup;
+        };
+
         PlainObjectUniforms _createObjectUniforms(Math::Vec3 position, Math::Euler rotation, float scale);
 
         struct ObjectData
         {
             Asset::Reference<GpuMesh> Mesh;
-            WGPUBuffer UniformBuffer;
-            std::variant<PlainObjectUniforms, PbrObjectUniforms> Uniforms;
+            std::variant<PlainObjectUniformData, PbrUniformData> Uniforms;
             bool UniformsDirty = false;
-            WGPUBindGroup BindGroup;
         };
 
         struct PlainObjectState
