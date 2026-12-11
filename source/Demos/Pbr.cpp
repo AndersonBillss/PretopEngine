@@ -46,6 +46,7 @@ namespace Pretop::Demos::Pbr
         Core::Handle Model1Handle;
         Core::Handle Model2Handle;
         Core::Handle Model3Handle;
+        Core::Handle Model4Handle;
 
         Pretop::Window::Window *Window;
         Rendering::Camera Camera;
@@ -81,6 +82,7 @@ namespace Pretop::Demos::Pbr
         state->Model1Handle = state->Renderer->AddPbrObject(mammothModel);
         state->Model2Handle = state->Renderer->AddPbrObject(sphereModel);
         state->Model3Handle = state->Renderer->AddPbrObject(cubeModel);
+        state->Model4Handle = state->Renderer->AddPbrObject(cubeModel);
         state->Renderer->SetPbrTransform(
             state->Model1Handle,
             Vec3{-1, -1, 0},
@@ -110,9 +112,20 @@ namespace Pretop::Demos::Pbr
             0.5f);
         state->Renderer->SetPbrMaterial(
             state->Model3Handle,
-            Vec4{0.6, 0.6, 0.6},
+            Vec4{0.6, 0.6, 0.6, 1},
             1.0,
             0.6f);
+
+        state->Renderer->SetPbrTransform(
+            state->Model4Handle,
+            Vec3{0, 0, 51},
+            Euler{90.0f * (float)Deg2Rad, 0, 0},
+            100);
+        state->Renderer->SetPbrMaterial(
+            state->Model4Handle,
+            Vec4{1, 1, 1, 1},
+            0.0f,
+            1.0f);
 
         state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
