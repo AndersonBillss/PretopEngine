@@ -198,13 +198,25 @@ namespace Pretop::Rendering
         data->UniformsDirty = true;
     }
 
-    void Renderer::SetPbrObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale)
+    void Renderer::SetPbrTransform(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale)
     {
         auto *data = this->_objects[objectHandle];
         Math::Mat4x4 transformMat = Math::Mat4x4::Transform(position.X, position.Y, position.Z);
         Math::Mat4x4 rotateMat = rotation.ToMatrix();
         Math::Mat4x4 scaleMat = Math::Mat4x4::Scale(scale);
         std::get<PbrUniformData>(data->Uniforms).ObjectUniforms.ModelMatrix = transformMat * rotateMat * scaleMat;
+
+        data->UniformsDirty = true;
+    }
+
+    void Renderer::SetPbrMaterial(Core::Handle objectHandle, Math::Vec4 baseColor, float metallic, float roughness)
+    {
+        auto *data = this->_objects[objectHandle];
+        PbrMaterialUniforms materialUniforms;
+        materialUniforms.BaseColor = baseColor;
+        materialUniforms.Metallic = metallic;
+        materialUniforms.Roughness = roughness;
+        std::get<PbrUniformData>(data->Uniforms).MaterialUniforms = materialUniforms;
 
         data->UniformsDirty = true;
     }
@@ -278,7 +290,7 @@ namespace Pretop::Rendering
                             this->_ctx.Queue,
                             plainObjectUniforms.UniformBuffer,
                             0,
-                            &plainObjectUniforms,
+                            &plainObjectUniforms.UniformData,
                             sizeof(PlainObjectUniforms));
                         objectData->UniformsDirty = false;
                     }
@@ -304,8 +316,16 @@ namespace Pretop::Rendering
                             this->_ctx.Queue,
                             pbrUniforms.ObjectBuffer,
                             0,
-                            &pbrUniforms,
+                            &pbrUniforms.ObjectUniforms,
                             sizeof(PbrObjectUniforms));
+
+                        wgpuQueueWriteBuffer(
+                            this->_ctx.Queue,
+                            pbrUniforms.MaterialBuffer,
+                            0,
+                            &pbrUniforms.MaterialUniforms,
+                            sizeof(PbrMaterialUniforms));
+
                         objectData->UniformsDirty = false;
                     }
 
@@ -605,7 +625,7 @@ namespace Pretop::Rendering
         bindingLayoutEntry.buffer.type = WGPUBufferBindingType_Uniform;
         bindingLayoutEntry.buffer.minBindingSize = sizeof(PbrMaterialUniforms);
         bindingLayoutEntry.buffer.hasDynamicOffset = false;
-        bindingLayoutEntry.visibility = WGPUShaderStage_Vertex;
+        bindingLayoutEntry.visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment;
 
         WGPUBindGroupLayoutDescriptor bindGroupLayoutDesc{};
         bindGroupLayoutDesc.nextInChain = nullptr;

@@ -79,12 +79,17 @@ namespace Pretop::Demos::Pbr
         state->Model1Handle = state->Renderer->AddPbrObject(mammothModel);
         state->Model2Handle = state->Renderer->AddPbrObject(mammothModel);
         state->Model3Handle = state->Renderer->AddPbrObject(cubeModel);
-        state->Renderer->SetPbrObject(
+        state->Renderer->SetPbrMaterial(
+            state->Model1Handle,
+            Vec4{0.75f, 1, 1, 1},
+            0,
+            0);
+        state->Renderer->SetPbrTransform(
             state->Model2Handle,
             Vec3{1, 1, 0},
             Euler{90.0f * (float)Deg2Rad, 0, 0},
             0.2f);
-        state->Renderer->SetPbrObject(
+        state->Renderer->SetPbrTransform(
             state->Model3Handle,
             Vec3{2, 0, 0},
             Euler{90.0f * (float)Deg2Rad, 0, 0},
@@ -106,7 +111,7 @@ namespace Pretop::Demos::Pbr
                 state->Controller->Process(dt);
                 state->Seconds += dt;
 
-                state->Renderer->SetPbrObject(
+                state->Renderer->SetPbrTransform(
                     state->Model1Handle,
                     Vec3{-1, -1, 0},
                     Euler{90.0f * (float)Deg2Rad, state->Seconds, 0},

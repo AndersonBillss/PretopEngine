@@ -52,6 +52,10 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4f {
     let shading1 = max(0.0, dot(lightDirection1, normal));
     let shading2 = max(0.0, dot(lightDirection2, normal));
     let shading = shading1 + shading2;
-    let color = vec3f(1.0, 1.0, 1.0) * shading;
+    let color = vec3f(1.0, 1.0, 1.0) * shading * vec3f(
+            uMaterialUniforms.baseColor.x,
+            uMaterialUniforms.baseColor.y,
+            uMaterialUniforms.baseColor.z,
+        );
     return vec4f(color, 1.0);
 }

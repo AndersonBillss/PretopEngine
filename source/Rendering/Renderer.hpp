@@ -15,7 +15,8 @@ namespace Pretop::Rendering
         Core::Handle AddObject(Pretop::Asset::Reference<GpuMesh> object);
         Core::Handle AddPbrObject(Pretop::Asset::Reference<GpuMesh> object);
         void SetObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale);
-        void SetPbrObject(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale);
+        void SetPbrTransform(Core::Handle objectHandle, Math::Vec3 position, Math::Euler rotation, float scale);
+        void SetPbrMaterial(Core::Handle objectHandle, Math::Vec4 baseColor, float metallic, float roughness);
         void Render(WGPUTextureView windowView, Camera &cam);
         bool PollReady();
 
