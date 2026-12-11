@@ -6,6 +6,7 @@ struct VertexInput {
 struct VertexOutput {
     @builtin(position) position: vec4f,
     @location(0) normal: vec3f,
+    @location(1) worldPosition: vec3f,
 }
 
 struct CameraUniforms {
@@ -34,14 +35,17 @@ var<uniform> uMaterialUniforms: MaterialUniforms;
 @vertex
 fn vs_main(in: VertexInput) -> VertexOutput {
     var out: VertexOutput;
-    var position = vec4f(in.position.x, in.position.y, in.position.z, 1.0);
+    var position = vec4f(in.position, 1.0);
 
     position = uObjectUniforms.modelMatrix * position;
+    out.worldPosition = position.xyz;
+
     position = uCameraUniforms.viewMatrix * position;
     position = uCameraUniforms.projectionMatrix * position;
     out.position = position;
 
     out.normal = normalize((uObjectUniforms.modelMatrix * vec4f(in.normal, 0.0)).xyz);
+
     return out;
 }
 
