@@ -70,6 +70,10 @@ The renderer uses separate object and material uniform bind groups for PBR draws
 
 ## Demo Video
 
+<video controls width="640">
+  <source src="demo.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
 
 ## What Did I Learn
 
