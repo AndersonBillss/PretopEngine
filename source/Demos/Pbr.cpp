@@ -90,7 +90,7 @@ namespace Pretop::Demos::Pbr
             0.5f);
         state->Renderer->SetPbrMaterial(
             state->Model1Handle,
-            Vec4{1, 0.5f, 1, 1},
+            Vec4{0.5, 0.5, 1, 1},
             0.0,
             0.4);
 
@@ -112,7 +112,7 @@ namespace Pretop::Demos::Pbr
             0.5f);
         state->Renderer->SetPbrMaterial(
             state->Model3Handle,
-            Vec4{0.6, 0.6, 0.6, 1},
+            Vec4{1, 0, 0, 1},
             0.5f,
             0.6f);
 
