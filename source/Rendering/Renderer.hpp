@@ -36,6 +36,8 @@ namespace Pretop::Rendering
         {
             Math::Mat4x4 ProjectionMatrix;
             Math::Mat4x4 ViewMatrix;
+            Math::Vec3 Position;
+            float _pad[1];
         };
 
         struct PbrObjectUniforms

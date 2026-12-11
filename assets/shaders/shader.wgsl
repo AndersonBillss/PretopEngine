@@ -11,6 +11,7 @@ struct VertexOutput {
 struct CameraUniforms {
     projectionMatrix: mat4x4f,
     viewMatrix: mat4x4f,
+    position: vec3f,
 }
 
 struct ObjectUniforms {

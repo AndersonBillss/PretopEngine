@@ -225,6 +225,7 @@ namespace Pretop::Rendering
     {
         this->_cameraUniforms.ViewMatrix = cam.GetViewMatrix();
         this->_cameraUniforms.ProjectionMatrix = cam.GetProjectionMatrix();
+        this->_cameraUniforms.Position = cam.Position;
         wgpuQueueWriteBuffer(
             this->_ctx.Queue,
             this->_cameraUniformBuffer,

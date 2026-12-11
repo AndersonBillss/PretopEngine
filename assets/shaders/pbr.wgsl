@@ -11,6 +11,7 @@ struct VertexOutput {
 struct CameraUniforms {
     projectionMatrix: mat4x4f,
     viewMatrix: mat4x4f,
+    position: vec3f,
 }
 
 struct ObjectUniforms {
@@ -40,7 +41,7 @@ fn vs_main(in: VertexInput) -> VertexOutput {
     position = uCameraUniforms.projectionMatrix * position;
     out.position = position;
 
-    out.normal = (uObjectUniforms.modelMatrix * vec4f(in.normal, 0.0)).xyz;
+    out.normal = normalize((uObjectUniforms.modelMatrix * vec4f(in.normal, 0.0)).xyz);
     return out;
 }
 
