@@ -82,6 +82,7 @@ namespace Pretop::Rendering
 
         this->_plainObjectState.ObjectBindGroupLayout = this->_createObjectBindGroupLayout();
         this->_pbrState.ObjectBindGroupLayout = this->_createPbrBindGroupLayout();
+        this->_pbrState.MaterialBindGroupLayout = this->_createPbrMaterialBindGroupLayout();
     }
 
     Core::Handle Renderer::AddObject(Pretop::Asset::Reference<GpuMesh> object)
@@ -125,18 +126,18 @@ namespace Pretop::Rendering
     Core::Handle Renderer::AddPbrObject(Pretop::Asset::Reference<GpuMesh> object)
     {
         WGPUBufferDescriptor objectBufferDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
-        objectBufferDesc.label = wgpuStr("Pbr Uniform Buffer");
+        objectBufferDesc.label = wgpuStr("PBR object uniform buffer");
         objectBufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform;
         objectBufferDesc.size = sizeof(PbrObjectUniforms);
         objectBufferDesc.mappedAtCreation = false;
-        WGPUBuffer uniforms = wgpuDeviceCreateBuffer(this->_ctx.Device, &objectBufferDesc);
+        WGPUBuffer objectUniforms = wgpuDeviceCreateBuffer(this->_ctx.Device, &objectBufferDesc);
 
-        PbrObjectUniforms initialUniforms;
-        initialUniforms.ModelMatrix = Math::Mat4x4::Identity();
+        PbrObjectUniforms initialObjectUniforms;
+        initialObjectUniforms.ModelMatrix = Math::Mat4x4::Identity();
 
         WGPUBindGroupEntry objectBindings = WGPU_BIND_GROUP_ENTRY_INIT;
         objectBindings.binding = 0;
-        objectBindings.buffer = uniforms;
+        objectBindings.buffer = objectUniforms;
         objectBindings.size = sizeof(PbrObjectUniforms);
 
         WGPUBindGroupDescriptor objectbindGroupDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
@@ -147,17 +148,39 @@ namespace Pretop::Rendering
         objectbindGroupDesc.entries = &objectBindings;
         WGPUBindGroup objectBindGroup = wgpuDeviceCreateBindGroup(_ctx.Device, &objectbindGroupDesc);
 
+        WGPUBufferDescriptor materialBufferDesc = WGPU_BUFFER_DESCRIPTOR_INIT;
+        materialBufferDesc.label = wgpuStr("Pbr material uniform buffer");
+        materialBufferDesc.usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform;
+        materialBufferDesc.size = sizeof(PbrMaterialUniforms);
+        materialBufferDesc.mappedAtCreation = false;
+        WGPUBuffer materialUniforms = wgpuDeviceCreateBuffer(this->_ctx.Device, &materialBufferDesc);
+
+        PbrMaterialUniforms initialMaterialUniforms = PbrMaterialUniforms{
+            /* .BaseColor= */ Math::Vec4{1, 1, 1, 1},
+            /* .Metallic= */ 0.0f,
+            /* .Roughness= */ 0.0f,
+        };
+
+        WGPUBindGroupEntry materialBindings = WGPU_BIND_GROUP_ENTRY_INIT;
+        materialBindings.binding = 0;
+        materialBindings.buffer = materialUniforms;
+        materialBindings.size = sizeof(PbrMaterialUniforms);
+
+        WGPUBindGroupDescriptor materialbindGroupDesc = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+        materialbindGroupDesc.nextInChain = nullptr;
+        materialbindGroupDesc.label = wgpuStr("PBR material bind group");
+        materialbindGroupDesc.layout = this->_pbrState.MaterialBindGroupLayout;
+        materialbindGroupDesc.entryCount = 1;
+        materialbindGroupDesc.entries = &materialBindings;
+        WGPUBindGroup materialBindGroup = wgpuDeviceCreateBindGroup(_ctx.Device, &materialbindGroupDesc);
+
         PbrUniformData uniformData = {
-            /* PbrObjectUniforms ObjectUniforms= */ initialUniforms,
-            /* PbrMaterialUniforms MaterialUniforms= */ PbrMaterialUniforms{
-                /* .BaseColor= */ Math::Vec4{1, 1, 1, 1},
-                /* .Metallic= */ 0.0f,
-                /* .Roughness= */ 0.0f,
-            },
-            /* ObjectBuffer= */ uniforms,
-            /* MaterialBuffer= */ nullptr,
+            /* ObjectUniforms= */ initialObjectUniforms,
+            /* MaterialUniforms= */ initialMaterialUniforms,
+            /* ObjectBuffer= */ objectUniforms,
+            /* MaterialBuffer= */ materialUniforms,
             /* ObjectBindGroup= */ objectBindGroup,
-            /* MaterialBindGroup= */ nullptr,
+            /* MaterialBindGroup= */ materialBindGroup,
         };
 
         ObjectData data = {
@@ -291,6 +314,7 @@ namespace Pretop::Rendering
                     wgpuRenderPassEncoderSetIndexBuffer(
                         renderPass, objectMesh->IndexBuffer, objectMesh->IndexFormat, 0, wgpuBufferGetSize(objectMesh->IndexBuffer));
                     wgpuRenderPassEncoderSetBindGroup(renderPass, 1, pbrUniforms.ObjectBindGroup, 0, nullptr);
+                    wgpuRenderPassEncoderSetBindGroup(renderPass, 2, pbrUniforms.MaterialBindGroup, 0, nullptr);
 
                     int indexSize = objectMesh->IndexFormat == WGPUIndexFormat_Uint16 ? sizeof(uint16_t) : sizeof(uint32_t);
                     wgpuRenderPassEncoderDrawIndexed(
@@ -420,12 +444,16 @@ namespace Pretop::Rendering
 
     void Renderer::_initializePbrRenderPipeline(WGPUShaderModule shaderModule)
     {
-        WGPUBindGroupLayout bindGroupLayouts[2] = {this->_cameraBindGroupLayout, this->_pbrState.ObjectBindGroupLayout};
+        WGPUBindGroupLayout bindGroupLayouts[3] = {
+            this->_cameraBindGroupLayout,
+            this->_pbrState.ObjectBindGroupLayout,
+            this->_pbrState.MaterialBindGroupLayout,
+        };
 
         WGPUPipelineLayoutDescriptor pipelineLayoutDesc = {
             /*.nextInChain=*/nullptr,
             /*.label=*/wgpuStr("PBR pipeline layout"),
-            /*.bindGroupLayoutCount=*/2,
+            /*.bindGroupLayoutCount=*/3,
             /*.bindGroupLayouts=*/bindGroupLayouts,
             /*.immediateSize=*/0};
 
@@ -527,7 +555,7 @@ namespace Pretop::Rendering
 
         WGPUBindGroupLayoutDescriptor bindGroupLayoutDesc{};
         bindGroupLayoutDesc.nextInChain = nullptr;
-        bindGroupLayoutDesc.label = wgpuStr("Camera Bind Group Layout");
+        bindGroupLayoutDesc.label = wgpuStr("Camera bind group layout");
         bindGroupLayoutDesc.entryCount = 1;
         bindGroupLayoutDesc.entries = &bindingLayoutEntry;
 
@@ -545,7 +573,7 @@ namespace Pretop::Rendering
 
         WGPUBindGroupLayoutDescriptor bindGroupLayoutDesc{};
         bindGroupLayoutDesc.nextInChain = nullptr;
-        bindGroupLayoutDesc.label = wgpuStr("Object Bind Group Layout");
+        bindGroupLayoutDesc.label = wgpuStr("Object bind group layout");
         bindGroupLayoutDesc.entryCount = 1;
         bindGroupLayoutDesc.entries = &bindingLayoutEntry;
 
@@ -563,7 +591,25 @@ namespace Pretop::Rendering
 
         WGPUBindGroupLayoutDescriptor bindGroupLayoutDesc{};
         bindGroupLayoutDesc.nextInChain = nullptr;
-        bindGroupLayoutDesc.label = wgpuStr("PBR Bind Group Layout");
+        bindGroupLayoutDesc.label = wgpuStr("PBR bind group layout");
+        bindGroupLayoutDesc.entryCount = 1;
+        bindGroupLayoutDesc.entries = &bindingLayoutEntry;
+
+        return wgpuDeviceCreateBindGroupLayout(this->_ctx.Device, &bindGroupLayoutDesc);
+    }
+
+    WGPUBindGroupLayout Renderer::_createPbrMaterialBindGroupLayout()
+    {
+        WGPUBindGroupLayoutEntry bindingLayoutEntry = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
+        bindingLayoutEntry.binding = 0;
+        bindingLayoutEntry.buffer.type = WGPUBufferBindingType_Uniform;
+        bindingLayoutEntry.buffer.minBindingSize = sizeof(PbrMaterialUniforms);
+        bindingLayoutEntry.buffer.hasDynamicOffset = false;
+        bindingLayoutEntry.visibility = WGPUShaderStage_Vertex;
+
+        WGPUBindGroupLayoutDescriptor bindGroupLayoutDesc{};
+        bindGroupLayoutDesc.nextInChain = nullptr;
+        bindGroupLayoutDesc.label = wgpuStr("PBR material bind group layout");
         bindGroupLayoutDesc.entryCount = 1;
         bindGroupLayoutDesc.entries = &bindingLayoutEntry;
 

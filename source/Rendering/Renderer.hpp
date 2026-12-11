@@ -26,6 +26,7 @@ namespace Pretop::Rendering
         WGPUBindGroupLayout _createCameraBindGroupLayout();
         WGPUBindGroupLayout _createObjectBindGroupLayout();
         WGPUBindGroupLayout _createPbrBindGroupLayout();
+        WGPUBindGroupLayout _createPbrMaterialBindGroupLayout();
 
         bool _pollPbrShaderReady();
         bool _pollPlainObjectShaderReady();
@@ -64,6 +65,7 @@ namespace Pretop::Rendering
             PbrObjectUniforms ObjectUniforms;
             Asset::Reference<RHI::Shader> ShaderRef;
             WGPUBindGroupLayout ObjectBindGroupLayout;
+            WGPUBindGroupLayout MaterialBindGroupLayout;
             WGPURenderPipeline Pipeline;
             bool ShaderLoaded = false;
         };

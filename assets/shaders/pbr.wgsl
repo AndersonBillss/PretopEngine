@@ -17,10 +17,18 @@ struct ObjectUniforms {
     modelMatrix: mat4x4f,
 }
 
+struct MaterialUniforms {
+    baseColor: vec4f,
+    metallic: f32,
+    roughness: f32,
+}
+
 @group(0) @binding(0)
 var<uniform> uCameraUniforms: CameraUniforms;
 @group(1) @binding(0)
 var<uniform> uObjectUniforms: ObjectUniforms;
+@group(2) @binding(0)
+var<uniform> uMaterialUniforms: MaterialUniforms;
 
 @vertex
 fn vs_main(in: VertexInput) -> VertexOutput {
