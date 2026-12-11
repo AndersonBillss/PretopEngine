@@ -99,7 +99,7 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4f {
 
     // Static directional light
     // L points FROM the surface TOWARD the light.
-    let L = normalize(vec3f(0.5, 0.9, 0.3));
+    let L = normalize(vec3f(0.5, 0.3, 0.9));
     let H = normalize(V + L);
 
     let lightColor = vec3f(1.0, 1.0, 1.0);
