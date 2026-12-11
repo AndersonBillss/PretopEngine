@@ -23,4 +23,5 @@
 | 12/7/2026  | Class presentations                                                                | 1.25        |  
 | 12/9/2026  | Class presentations                                                                | 1.25        |  
 | 12/10/2026 | Created scaffold for PBR pipeline.                                                 | 2           |  
-| Total      |                                                                                    | 31.75       |  
+| 12/10/2026 | Bind material uniforms for PBR pipeline.                                           | 2.5         |  
+| Total      |                                                                                    | 34.25       |  
