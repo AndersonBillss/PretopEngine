@@ -24,4 +24,5 @@
 | 12/9/2026  | Class presentations                                                                | 1.25        |  
 | 12/10/2026 | Created scaffold for PBR pipeline.                                                 | 2           |  
 | 12/10/2026 | Bind material uniforms for PBR pipeline.                                           | 2.5         |  
-| Total      |                                                                                    | 34.25       |  
+| 12/10/2026 | Implement fragment Shader for PBR.                                                 | 1.25        |  
+| Total      |                                                                                    | 35.5        |  
