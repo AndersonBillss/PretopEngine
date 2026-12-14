@@ -18,7 +18,8 @@ namespace Pretop::Controllers
             -(cy * cx)};
     }
 
-    const float speed = 2;
+    const float slowSpeed = 2;
+    const float fastSpeed = 8;
     CameraController::CameraController(Rendering::Camera *cam, Pretop::Window::Window *window)
     {
         this->_cam = cam;
@@ -47,6 +48,13 @@ namespace Pretop::Controllers
             return;
         }
 
+        float actualSpeed = slowSpeed;
+
+        if (this->_window->Input->IsDown(Pretop::Window::Key::LeftControl))
+        {
+            actualSpeed = fastSpeed;
+        }
+
         Math::Vec3 forwardVector = GetForwardVector(this->_cam->Rotation);
         Math::Vec2 forward = Math::Vec2{forwardVector.X, forwardVector.Y};
         if (forward.X == 0 && forward.Y == 0)
@@ -57,31 +65,31 @@ namespace Pretop::Controllers
 
         if (this->_window->Input->IsDown(Pretop::Window::Key::D))
         {
-            this->_cam->Position.X += forward.Y * speed * dt;
-            this->_cam->Position.Y -= forward.X * speed * dt;
+            this->_cam->Position.X += forward.Y * actualSpeed * dt;
+            this->_cam->Position.Y -= forward.X * actualSpeed * dt;
         }
         if (this->_window->Input->IsDown(Pretop::Window::Key::A))
         {
-            this->_cam->Position.X -= forward.Y * speed * dt;
-            this->_cam->Position.Y += forward.X * speed * dt;
+            this->_cam->Position.X -= forward.Y * actualSpeed * dt;
+            this->_cam->Position.Y += forward.X * actualSpeed * dt;
         }
         if (this->_window->Input->IsDown(Pretop::Window::Key::W))
         {
-            this->_cam->Position.X -= forward.X * speed * dt;
-            this->_cam->Position.Y -= forward.Y * speed * dt;
+            this->_cam->Position.X -= forward.X * actualSpeed * dt;
+            this->_cam->Position.Y -= forward.Y * actualSpeed * dt;
         }
         if (this->_window->Input->IsDown(Pretop::Window::Key::S))
         {
-            this->_cam->Position.X += forward.X * speed * dt;
-            this->_cam->Position.Y += forward.Y * speed * dt;
+            this->_cam->Position.X += forward.X * actualSpeed * dt;
+            this->_cam->Position.Y += forward.Y * actualSpeed * dt;
         }
         if (this->_window->Input->IsDown(Pretop::Window::Key::LeftShift))
         {
-            this->_cam->Position.Z -= speed * dt;
+            this->_cam->Position.Z -= actualSpeed * dt;
         }
         if (this->_window->Input->IsDown(Pretop::Window::Key::Space))
         {
-            this->_cam->Position.Z += speed * dt;
+            this->_cam->Position.Z += actualSpeed * dt;
         }
 
         this->_cam->Rotation.Z += this->_window->Input->MouseDelta().X * 0.001;
