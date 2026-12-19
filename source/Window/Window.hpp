@@ -3,6 +3,7 @@
 #include <string>
 #include <functional>
 #include <webgpu/webgpu.h>
+#include <memory>
 
 namespace Pretop::Window
 {
