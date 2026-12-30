@@ -7,6 +7,14 @@
 
 namespace Pretop::RHI
 {
+    namespace
+    {
+        const std::unordered_map<WGPUTextureFormat, WGPUTextureFormat> srgbFormatPartners = {
+            {WGPUTextureFormat_BGRA8Unorm, WGPUTextureFormat_BGRA8UnormSrgb},
+            {WGPUTextureFormat_RGBA8Unorm, WGPUTextureFormat_RGBA8UnormSrgb},
+        };
+    }
+
     Application::Application(StartupCallback callback)
     {
         this->_startupCallback = callback;
@@ -62,15 +70,20 @@ namespace Pretop::RHI
         WGPUSurfaceConfiguration surfaceConfig = WGPU_SURFACE_CONFIGURATION_INIT;
         this->_windowSurface = _window->GetSurface(this->Instance->WgpuInstance);
 
-        WGPUSurfaceTexture surfaceTexture = WGPU_SURFACE_TEXTURE_INIT;
         WGPUSurfaceCapabilities surfaceCapabilities = WGPU_SURFACE_CAPABILITIES_INIT;
         wgpuSurfaceGetCapabilities(this->_windowSurface, this->_adapter->WgpuAdapter, &surfaceCapabilities);
         WGPUTextureFormat preferredFormat = surfaceCapabilities.formats[0];
 
+        auto srgbFormat = srgbFormatPartners.find(preferredFormat);
+        WGPUTextureFormat viewFormat = srgbFormat != srgbFormatPartners.end()
+                                           ? srgbFormat->second
+                                           : preferredFormat;
+
         surfaceConfig.format = preferredFormat;
-        this->WindowFormat = preferredFormat;
+        this->WindowViewFormat = viewFormat;
         wgpuSurfaceCapabilitiesFreeMembers(surfaceCapabilities);
-        surfaceConfig.viewFormatCount = 0;
+        surfaceConfig.viewFormatCount = viewFormat == preferredFormat ? 0 : 1;
+        surfaceConfig.viewFormats = viewFormat == preferredFormat ? nullptr : &viewFormat;
         surfaceConfig.usage = WGPUTextureUsage_RenderAttachment;
         surfaceConfig.device = this->Device->WgpuDevice;
         surfaceConfig.presentMode = WGPUPresentMode_Fifo;
@@ -172,7 +185,7 @@ namespace Pretop::RHI
         viewDescriptor.nextInChain = nullptr;
         std::string label = "Surface texture view";
         viewDescriptor.label = WGPUStringView{label.c_str(), label.size()};
-        viewDescriptor.format = wgpuTextureGetFormat(surfaceTexture.texture);
+        viewDescriptor.format = this->WindowViewFormat;
         viewDescriptor.dimension = WGPUTextureViewDimension_2D;
         viewDescriptor.baseMipLevel = 0;
         viewDescriptor.mipLevelCount = 1;

@@ -135,7 +135,7 @@ namespace
         };
         WGPUColorTargetState colorTargetState = {
             /*.nextInChain=*/nullptr,
-            /*.format=*/state->app->WindowFormat,
+            /*.format=*/state->app->WindowViewFormat,
             /*.blend=*/nullptr,
             /*.writeMask=*/WGPUColorWriteMask_All,
         };

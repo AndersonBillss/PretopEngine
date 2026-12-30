@@ -70,7 +70,7 @@ namespace Pretop::Demos
         application.LogQueueCommands();
 
         state->Renderer = std::make_unique<Rendering::Renderer>(
-            state->Assets.get(), application.GetGraphicsContext(), application.WindowFormat);
+            state->Assets.get(), application.GetGraphicsContext(), application.WindowViewFormat);
 
         auto mammothModel = state->Assets->LoadGpuMesh(
             Pretop::Utils::GetAssetId("models/woolly-mammoth-100k-4096_std.glb"));

@@ -69,7 +69,7 @@ namespace Pretop::RHI
         void SetWindow(std::unique_ptr<Pretop::Window::Window> win);
         void LogQueueCommands();
         WGPUTextureView GetNextSurfaceTextureView();
-        WGPUTextureFormat WindowFormat;
+        WGPUTextureFormat WindowViewFormat;
         WGPUQueue WgpuQueue;
 
         Application *InspectInstance();
