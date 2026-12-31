@@ -5,6 +5,72 @@
 
 namespace Pretop::Window
 {
+    namespace
+    {
+        CanvasWindow *activeCanvasWindow = nullptr;
+
+        EM_JS(void, startCanvasResizeObserver, (), {
+            const canvas = document.querySelector("#canvas");
+            if (!canvas) {
+                console.error("Pretop: unable to observe canvas resize; #canvas was not found.");
+                return;
+            }
+
+            if (Module.pretopCanvasResizeObserver) {
+                Module.pretopCanvasResizeObserver.disconnect();
+            }
+
+            let observedWidth = -1;
+            let observedHeight = -1;
+            Module.pretopCanvasResizeObserver = new ResizeObserver((entries) => {
+                const entry = entries[0];
+                const dpr = window.devicePixelRatio || 1;
+                const width = Math.round(entry.contentRect.width * dpr);
+                const height = Math.round(entry.contentRect.height * dpr);
+                if (width <= 0 || height <= 0 || (width === observedWidth && height === observedHeight)) {
+                    return;
+                }
+
+                observedWidth = width;
+                observedHeight = height;
+                if (canvas.width !== width) canvas.width = width;
+                if (canvas.height !== height) canvas.height = height;
+                Module._pretop_canvas_resized(width, height);
+            });
+            Module.pretopCanvasResizeObserver.observe(canvas);
+        });
+
+        EM_JS(void, stopCanvasResizeObserver, (), {
+            if (Module.pretopCanvasResizeObserver) {
+                Module.pretopCanvasResizeObserver.disconnect();
+                Module.pretopCanvasResizeObserver = undefined;
+            }
+        });
+    }
+
+    extern "C" EMSCRIPTEN_KEEPALIVE void pretop_canvas_resized(int width, int height)
+    {
+        if (!activeCanvasWindow || width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        auto *window = activeCanvasWindow;
+        const auto resizedWidth = static_cast<unsigned int>(width);
+        const auto resizedHeight = static_cast<unsigned int>(height);
+        if (window->Width == resizedWidth && window->Height == resizedHeight)
+        {
+            return;
+        }
+
+        window->Width = resizedWidth;
+        window->Height = resizedHeight;
+        if (window->_onResize)
+        {
+            window->_onResize(resizedWidth, resizedHeight);
+        }
+    }
+
     // EM_JS(void, setDocumentTitle, (const char *title), {
     //     const myTitle = UTF8ToString(title);
     //     console.log("New document title:", myTitle);
@@ -13,6 +79,11 @@ namespace Pretop::Window
 
     CanvasWindow::~CanvasWindow()
     {
+        if (activeCanvasWindow == this)
+        {
+            stopCanvasResizeObserver();
+            activeCanvasWindow = nullptr;
+        }
     }
 
     CanvasWindow::CanvasWindow(unsigned int width, unsigned int height, std::string title) : Window(width, height, title)
@@ -23,6 +94,7 @@ namespace Pretop::Window
         // setDocumentTitle(this->_title.c_str());
 
         this->Input = std::make_unique<CanvasInputManager>();
+        activeCanvasWindow = this;
     }
 
     CanvasWindow::CanvasWindow(std::string title) : CanvasWindow(DefaultWidth, DefaultHeight, title) {}
@@ -35,6 +107,13 @@ namespace Pretop::Window
     void CanvasWindow::SetOnExit(Window::ExitCallback callback)
     {
         this->_onExit = callback;
+    }
+
+    void CanvasWindow::SetOnResize(Window::ResizeCallback callback)
+    {
+        this->_onResize = std::move(callback);
+        activeCanvasWindow = this;
+        startCanvasResizeObserver();
     }
 
     void CanvasWindow::Run()
