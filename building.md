@@ -13,10 +13,10 @@ Make sure the following tools are installed and available in your system `PATH`:
 - **Python**
 - **MSVC Build Tools**
   - Install via **Visual Studio Installer**
-  - Include the **Desktop development with C++** workload. 
-  - Make sure the following boxes are checked in the optional section in installation details:
+  - Include the **Desktop development with C++** workload.
+  - In the workload's optional installation details, make sure the following components are selected:
     - MSVC Build Tools for x64/x86 (Latest)
-    - C++ ATL for x64/x86 (Latest MSVC)
+    - C++ ATL for x64/x86 (Latest MSVC; required to build Dawn)
     - C++ CMake tools for Windows
     - Windows 11 SDK
 
@@ -24,13 +24,7 @@ Make sure the following tools are installed and available in your system `PATH`:
 
 ## Build Instructions
 
-1. Open an **MSVC Developer Command Prompt** (Often called **Developer Command Prompt for VS**). This ensures the compiler and environment variables are set correctly. 
-
-**Note** MSVC Developer Command Prompt sometimes defaults to the 32 bit version (x86). To double-check, run `where cl.exe` in the command prompt. If the filepath has x64, you may continue onto step two. If the filepath has x86, follow these steps.
-- Right click on **Developer Command Prompt for VS** and open the file location of the shortcut.
-- Right click on the shortcut in File Explorer and click properties.
-- Add these two flags to the Target field: `-arch=amd64 -host_arch=amd64`.
-- Close and reopen **Developer Command Prompt for VS**, then verify the x64 version is being used with `where cl.exe`.
+1. Open the **x64 Native Tools Command Prompt for VS** from the Windows Start menu. This configures the compiler and environment variables for a 64-bit build.
 
 2. Sync uv project:
 
