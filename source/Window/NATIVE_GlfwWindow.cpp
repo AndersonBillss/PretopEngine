@@ -50,6 +50,7 @@ namespace Pretop::Window
             this->Input = std::make_unique<GlfwInputManager>(this->_window);
         }
         glfwSetWindowUserPointer(this->_window, this);
+        glfwSetFramebufferSizeCallback(this->_window, GlfwWindow::_onGlfwResize);
     }
 
     GlfwWindow::GlfwWindow(std::string title) : GlfwWindow(DefaultWidth, DefaultHeight, title) {}
@@ -63,6 +64,11 @@ namespace Pretop::Window
         this->_onExit = callback;
     }
 
+    void GlfwWindow::SetOnResize(ResizeCallback callback)
+    {
+        this->_onResize = callback;
+    }
+
     void GlfwWindow::Run()
     {
         std::chrono::time_point last = std::chrono::steady_clock::now();
@@ -73,9 +79,15 @@ namespace Pretop::Window
             last = now;
             glfwPollEvents();
             this->Input->Pump();
-            this->_onTick(dtSeconds);
+            if (this->_onTick)
+            {
+                this->_onTick(dtSeconds);
+            }
         }
-        this->_onExit();
+        if (this->_onExit)
+        {
+            this->_onExit();
+        }
     }
 
     bool GlfwWindow::IsInitialized()
@@ -167,8 +179,20 @@ namespace Pretop::Window
     {
         glfwSetInputMode(this->_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
     }
+
     bool GlfwWindow::IsCursorEnabled()
     {
         return glfwGetInputMode(this->_window, GLFW_CURSOR) != GLFW_CURSOR_DISABLED;
+    }
+
+    void GlfwWindow::_onGlfwResize(GLFWwindow *_window, int width, int height)
+    {
+        GlfwWindow *self = reinterpret_cast<GlfwWindow *>(glfwGetWindowUserPointer(_window));
+        self->Width = static_cast<unsigned int>(width);
+        self->Height = static_cast<unsigned int>(height);
+        if (self->_onResize)
+        {
+            self->_onResize(self->Width, self->Height);
+        }
     }
 } // namespace Pretop::Window

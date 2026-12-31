@@ -15,6 +15,7 @@ namespace Pretop::Window
 
         void SetOnTick(Window::TickCallback callback) override;
         void SetOnExit(Window::ExitCallback callback) override;
+        void SetOnResize(ResizeCallback callback) override;
         void Run() override;
         bool IsInitialized() override;
         WGPUSurface GetSurface(WGPUInstance instance) override;
@@ -24,8 +25,11 @@ namespace Pretop::Window
         bool IsCursorEnabled() override;
 
     private:
+        static void _onGlfwResize(GLFWwindow *_window, int width, int height);
+
         Window::TickCallback _onTick;
         Window::ExitCallback _onExit;
+        Window::ResizeCallback _onResize;
         GLFWwindow *_window;
     };
 } // namespace Pretop::Window

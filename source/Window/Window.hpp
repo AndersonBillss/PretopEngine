@@ -12,6 +12,7 @@ namespace Pretop::Window
     public:
         using TickCallback = std::function<void(double dt)>;
         using ExitCallback = std::function<void()>;
+        using ResizeCallback = std::function<void(unsigned int width, unsigned int height)>;
 
         virtual ~Window() = default;
         Window(unsigned int width, unsigned int height, std::string title)
@@ -23,6 +24,7 @@ namespace Pretop::Window
         virtual bool IsInitialized() = 0;
         virtual void SetOnTick(TickCallback callback) = 0;
         virtual void SetOnExit(ExitCallback callback) = 0;
+        virtual void SetOnResize(ResizeCallback callback) = 0;
         virtual void Run() = 0;
         virtual WGPUSurface GetSurface(WGPUInstance instance) = 0;
 

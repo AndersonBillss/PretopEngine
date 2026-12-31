@@ -129,6 +129,11 @@ namespace Pretop::Demos::Pbr
 
         state->Controller = std::make_unique<Controllers::CameraController>(&state->Camera, state->Window);
 
+        state->Window->SetOnResize([](unsigned int width, unsigned int height)
+                                   { std::cout << "Width: " << width << std::endl
+                                               << "Height: " << height << std::endl
+                                               << std::endl; });
+
         application.Run(
             [state, &application](
                 double dt,
